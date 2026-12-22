@@ -250,11 +250,39 @@
     }
 
     /* =========================================================================
-       SÉLECTEUR A / B, DATE & PRÉ-REMPLISSAGE
+       SOUS-ONGLETS & SÉLECTEUR DE SÉANCES
        ========================================================================= */
-    .ab-toggle {
+    .subtab-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .subtab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .subtab-btn.active {
+      background: var(--bg-card-2);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .ab-toggle {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
 
@@ -273,7 +301,7 @@
     }
 
     .ab-btn strong {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 800;
     }
 
@@ -281,6 +309,10 @@
       font-size: 10.5px;
       opacity: 0.85;
       text-align: center;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .ab-btn.active-a {
@@ -293,6 +325,12 @@
       background: var(--blue-bg);
       border-color: var(--blue);
       color: #7dd3fc;
+    }
+
+    .ab-btn.active-custom {
+      background: var(--purple-bg);
+      border-color: var(--purple);
+      color: #ddd6fe;
     }
 
     .session-controls-row {
@@ -319,7 +357,7 @@
       margin-bottom: 5px;
     }
 
-    .date-input, .select-input, .textarea-input, .machine-input {
+    .date-input, .select-input, .textarea-input, .machine-input, .text-input {
       width: 100%;
       background: var(--bg-input);
       border: 1px solid var(--border);
@@ -332,7 +370,7 @@
       color-scheme: dark;
     }
 
-    .date-input:focus, .select-input:focus, .textarea-input:focus {
+    .date-input:focus, .select-input:focus, .textarea-input:focus, .text-input:focus {
       border-color: var(--emerald);
     }
 
@@ -352,6 +390,62 @@
       gap: 8px;
       font-size: 12px;
       color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       CONSTRUCTEUR DE SÉANCE (CRÉER UNE SÉANCE)
+       ========================================================================= */
+    .builder-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 520px) {
+      .builder-grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .builder-add-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .builder-ex-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .builder-ex-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .builder-ex-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .builder-tpl-row {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     /* =========================================================================
@@ -446,7 +540,7 @@
       background: var(--bg-input);
       border: 1px solid var(--border);
       color: var(--text-muted);
-      font-size: 17px;
+      font-size: 15px;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -770,6 +864,7 @@
        ========================================================================= */
     .filter-pills {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
     }
 
@@ -851,36 +946,8 @@
     }
 
     /* =========================================================================
-       PROGRESSION (SOUS-ONGLETS + SVG CHART + VOLUME HEBDO PAR MUSCLE)
+       PROGRESSION (SVG CHART + VOLUME HEBDO PAR MUSCLE)
        ========================================================================= */
-    .subtab-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 4px;
-      gap: 4px;
-    }
-
-    .subtab-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      padding: 9px 10px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .subtab-btn.active {
-      background: var(--bg-card-2);
-      color: var(--emerald);
-      border: 1px solid var(--emerald-border);
-    }
-
     .metric-switch {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -969,7 +1036,6 @@
       margin-right: 5px;
     }
 
-    /* Légende Volume Hebdo */
     .vol-legend-bar {
       display: flex;
       flex-wrap: wrap;
@@ -1087,7 +1153,6 @@
       margin-top: 1px;
     }
 
-    /* 5 niveaux de couleur Volume / semaine */
     .vol-insuffisant {
       background: rgba(239, 68, 68, 0.16);
       border-color: rgba(239, 68, 68, 0.55);
@@ -1252,61 +1317,154 @@
 
     <!-- ==================== ONGLET 1 : SÉANCE ==================== -->
     <section id="tab-session" class="stack">
-      <div class="card">
-        <div class="ab-toggle">
-          <button id="btn-type-A" type="button" class="ab-btn">
-            <strong>Séance A</strong>
-            <span>Pecs · Tri · Ép · Abdos · Quads</span>
-          </button>
-          <button id="btn-type-B" type="button" class="ab-btn">
-            <strong>Séance B</strong>
-            <span>Dos · Bi · Ép · Ischios</span>
-          </button>
-        </div>
-
-        <div class="session-controls-row">
-          <div>
-            <label for="session-date" class="field-label">Date</label>
-            <input id="session-date" type="date" class="date-input tabular" />
-          </div>
-          <div>
-            <label class="field-label">Saisie rapide</label>
-            <button id="prefill-btn" type="button" class="btn-secondary" style="width:100%; height:44px;">
-              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-              </svg>
-              Pré-remplir avec la dernière séance
-            </button>
-          </div>
-        </div>
-
-        <div class="suggestion-bar">
-          <span id="suggestion-text">Première séance : Séance A suggérée.</span>
-          <span id="sets-progress-text" class="tabular" style="font-weight:700; color:var(--emerald);">0 / 0 séries</span>
+      <!-- Sous-onglets du menu Séance -->
+      <div class="card" style="padding:10px;">
+        <div class="subtab-switch">
+          <button data-sess-sub="workout" type="button" class="subtab-btn active">Saisie séance</button>
+          <button data-sess-sub="builder" type="button" class="subtab-btn">Créer une séance</button>
         </div>
       </div>
 
-      <!-- Liste des exercices -->
-      <div id="exercises-list" class="stack"></div>
+      <!-- SOUS-ONGLET 1A : SAISIE SÉANCE -->
+      <div id="session-sub-workout" class="stack">
+        <div class="card">
+          <div id="session-type-selector" class="ab-toggle"></div>
 
-      <!-- Notes de séance -->
-      <div class="card">
-        <label for="session-notes" class="field-label">Notes de séance (sensations, fatigue, articulations...)</label>
-        <textarea id="session-notes" class="textarea-input" placeholder="Ex : Bonne forme, coudes RAS, charge prête à monter..."></textarea>
+          <div class="session-controls-row">
+            <div>
+              <label for="session-date" class="field-label">Date</label>
+              <input id="session-date" type="date" class="date-input tabular" />
+            </div>
+            <div>
+              <label class="field-label">Saisie rapide</label>
+              <button id="prefill-btn" type="button" class="btn-secondary" style="width:100%; height:44px;">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                </svg>
+                Pré-remplir avec la dernière séance
+              </button>
+            </div>
+          </div>
+
+          <div class="suggestion-bar">
+            <span id="suggestion-text">Première séance : Séance A suggérée.</span>
+            <span id="sets-progress-text" class="tabular" style="font-weight:700; color:var(--emerald);">0 / 0 séries</span>
+          </div>
+        </div>
+
+        <div id="exercises-list" class="stack"></div>
+
+        <div class="card">
+          <label for="session-notes" class="field-label">Notes de séance (sensations, fatigue, articulations...)</label>
+          <textarea id="session-notes" class="textarea-input" placeholder="Ex : Bonne forme, coudes RAS, charge prête à monter..."></textarea>
+        </div>
+
+        <div class="stack" style="gap:8px;">
+          <button id="save-session-btn" type="button" class="btn-primary">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            </svg>
+            <span>Enregistrer la séance</span>
+          </button>
+
+          <button id="clear-draft-btn" type="button" class="btn-secondary" style="width:100%;">
+            Vider le brouillon en cours
+          </button>
+        </div>
       </div>
 
-      <!-- Actions -->
-      <div class="stack" style="gap:8px;">
-        <button id="save-session-btn" type="button" class="btn-primary">
-          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-          </svg>
-          <span>Enregistrer la séance</span>
-        </button>
+      <!-- SOUS-ONGLET 1B : CRÉER / GÉRER UNE SÉANCE -->
+      <div id="session-sub-builder" class="stack hidden">
+        <div class="card stack">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div>
+              <h2 id="builder-form-title" style="margin:0; font-size:16px;">Nouvelle séance personnalisée</h2>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Choisis tes exercices, séries effectives et réglages machine</div>
+            </div>
+            <button id="builder-reset-btn" type="button" class="btn-secondary hidden" style="font-size:12px; padding:7px 11px;">Annuler modif.</button>
+          </div>
 
-        <button id="clear-draft-btn" type="button" class="btn-secondary" style="width:100%;">
-          Vider le brouillon en cours
-        </button>
+          <div class="builder-grid-2">
+            <div>
+              <label for="builder-name" class="field-label">Nom de la séance *</label>
+              <input id="builder-name" type="text" class="text-input" placeholder="Ex : Séance C, Bras / Épaules..." />
+            </div>
+            <div>
+              <label for="builder-subtitle" class="field-label">Sous-titre / Focus (optionnel)</label>
+              <input id="builder-subtitle" type="text" class="text-input" placeholder="Ex : Pecs · Dos · Rappel Bras" />
+            </div>
+          </div>
+
+          <!-- Ajouter un exercice existant -->
+          <div style="padding-top:10px; border-top:1px solid var(--border);">
+            <label for="builder-existing-select" class="field-label">Ajouter un exercice existant</label>
+            <div class="builder-add-row">
+              <select id="builder-existing-select" class="select-input"></select>
+              <button id="builder-add-existing-btn" type="button" class="btn-secondary" style="height:44px; color:var(--emerald); border-color:var(--emerald-border);">+ Ajouter</button>
+            </div>
+          </div>
+
+          <!-- Créer un nouvel exercice personnalisé -->
+          <details style="background:var(--bg-input); border:1px solid var(--border); border-radius:var(--radius-md); padding:10px 12px;">
+            <summary style="cursor:pointer; font-size:13px; font-weight:700; color:var(--blue);">
+              + Créer un nouvel exercice qui n'est pas dans la liste
+            </summary>
+            <div class="stack" style="margin-top:10px; gap:8px;">
+              <div>
+                <label for="new-ex-name" class="field-label">Nom de l'exercice *</label>
+                <input id="new-ex-name" type="text" class="text-input" placeholder="Ex : Développé militaire machine" />
+              </div>
+              <div class="builder-grid-2">
+                <div>
+                  <label for="new-ex-group" class="field-label">Groupe musculaire</label>
+                  <select id="new-ex-group" class="select-input">
+                    <option value="Pecs">Pecs</option>
+                    <option value="Dos">Dos</option>
+                    <option value="Épaules">Épaules</option>
+                    <option value="Triceps">Triceps</option>
+                    <option value="Biceps">Biceps</option>
+                    <option value="Abdos">Abdos</option>
+                    <option value="Jambes">Jambes</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="new-ex-indirect" class="field-label">Volume indirect (optionnel)</label>
+                  <select id="new-ex-indirect" class="select-input">
+                    <option value="none">Aucun</option>
+                    <option value="Triceps:0.5">+0,5 Triceps (Poussée)</option>
+                    <option value="Biceps:0.25">+0,25 Biceps (Tirage)</option>
+                  </select>
+                </div>
+              </div>
+              <label class="checkbox-row">
+                <input id="new-ex-unilat" type="checkbox" />
+                <span>Exercice unilatéral (Reps G / Reps D)</span>
+              </label>
+              <button id="builder-create-ex-btn" type="button" class="btn-secondary" style="width:100%; border-color:var(--blue-border); color:#7dd3fc;">
+                Créer et ajouter à la séance
+              </button>
+            </div>
+          </details>
+
+          <!-- Liste des exercices ajoutés à la séance -->
+          <div>
+            <div class="field-label" style="margin-bottom:8px;">Exercices de cette séance (<span id="builder-ex-count">0</span>)</div>
+            <div id="builder-items-list" class="stack"></div>
+          </div>
+
+          <button id="builder-save-tpl-btn" type="button" class="btn-primary">
+            Enregistrer cette séance
+          </button>
+        </div>
+
+        <!-- Séances personnalisées existantes -->
+        <div class="card stack">
+          <div>
+            <h3 style="margin:0; font-size:15px;">Mes séances personnalisées</h3>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Elles apparaissent automatiquement dans « Saisie séance »</div>
+          </div>
+          <div id="builder-templates-list" class="stack"></div>
+        </div>
       </div>
     </section>
 
@@ -1315,11 +1473,7 @@
       <div class="card stack">
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
           <h2 style="margin:0; font-size:16px;">Historique des séances</h2>
-          <div class="filter-pills">
-            <button data-filter="ALL" class="pill-btn active">Toutes</button>
-            <button data-filter="A" class="pill-btn">Séance A</button>
-            <button data-filter="B" class="pill-btn">Séance B</button>
-          </div>
+          <div id="history-filter-pills" class="filter-pills"></div>
         </div>
 
         <div class="actions-row" style="padding-top:10px; border-top:1px solid var(--border);">
@@ -1349,7 +1503,6 @@
         </div>
       </div>
 
-      <!-- Sous-onglet 1 : Courbes par exercice -->
       <div id="progress-sub-charts" class="card stack">
         <select id="progress-ex-select" class="select-input"></select>
 
@@ -1377,16 +1530,16 @@
         <div class="svg-chart-wrap">
           <div id="svg-chart-container"></div>
           <div class="chart-legend">
-            <div style="display:flex; gap:12px;">
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
               <span><span class="legend-dot" style="background:var(--emerald);"></span>Séance A</span>
               <span><span class="legend-dot" style="background:var(--blue);"></span>Séance B</span>
+              <span><span class="legend-dot" style="background:var(--purple);"></span>Perso</span>
             </div>
             <span id="chart-point-info" class="tabular" style="color:var(--text-main); font-weight:600;">Clique un point pour le détail</span>
           </div>
         </div>
       </div>
 
-      <!-- Sous-onglet 2 : Volume par groupe par semaine -->
       <div id="progress-sub-weekly" class="stack hidden"></div>
     </section>
 
@@ -1401,7 +1554,6 @@
           <button id="reset-settings-btn" type="button" class="btn-secondary" style="font-size:12px; padding:7px 11px;">Par défaut</button>
         </div>
 
-        <!-- Auto-démarrage chrono -->
         <div class="setting-row">
           <label class="checkbox-row">
             <input id="setting-autostart-timer" type="checkbox" />
@@ -1419,7 +1571,6 @@
           </div>
         </div>
 
-        <!-- Éditeur centralisé Réglages machine -->
         <div class="setting-row" style="border-color:var(--amber-border); background:rgba(245, 158, 11, 0.05);">
           <div style="display:flex; align-items:center; gap:7px;">
             <svg width="16" height="16" fill="none" stroke="#fbbf24" stroke-width="2.2" viewBox="0 0 24 24">
@@ -1433,7 +1584,6 @@
           <div id="machine-settings-central-list" class="stack" style="gap:8px;"></div>
         </div>
 
-        <!-- Réglages séries/reps par exercice -->
         <div id="settings-list" class="stack"></div>
 
         <button id="save-settings-btn" type="button" class="btn-primary">Enregistrer les réglages</button>
@@ -1524,7 +1674,7 @@
       'use strict';
 
       // =======================================================================
-      // 1. PROGRAMME EXACT, CLÉ LOCALSTORAGE, URL FIREBASE & BARÈMES PAR MUSCLE
+      // 1. PROGRAMME, CLÉ LOCALSTORAGE, URL FIREBASE & BARÈMES PAR MUSCLE
       // =======================================================================
       const STORAGE_KEY = 'upper_ab_tracker_v2';
       const FIREBASE_DB_URL = 'https://applimuscle-default-rtdb.europe-west1.firebasedatabase.app/tracker_v2.json';
@@ -1653,7 +1803,6 @@
         }
       };
 
-      // Séries fractionnelles (volume indirect par exercice)
       const INDIRECT_FACTORS = {
         bench: { Triceps: 0.5 },
         incline: { Triceps: 0.5 },
@@ -1661,7 +1810,6 @@
         low_row: { Biceps: 0.25 }
       };
 
-      // Seuils hebdomadaires adaptés par groupe musculaire (séries effectives)
       const GROUP_THRESHOLDS = {
         'Pecs':    { pasAssez: 4, bien: 6, parfaitMin: 8,  parfaitMax: 14 },
         'Dos':     { pasAssez: 4, bien: 7, parfaitMin: 10, parfaitMax: 16 },
@@ -1675,7 +1823,7 @@
 
       const SESSION_A_IDS = ['bench', 'incline', 'triceps', 'lat_raises', 'abdos_poulie', 'leg_ext'];
       const SESSION_B_IDS = ['panatta_lat', 'low_row', 'pullover', 'biceps', 'lat_raises', 'leg_curl'];
-      const ALL_EXERCISE_IDS = [
+      const DEFAULT_EXERCISE_IDS = [
         'bench', 'incline', 'triceps', 'lat_raises', 'abdos_poulie', 'leg_ext',
         'panatta_lat', 'low_row', 'pullover', 'biceps', 'leg_curl'
       ];
@@ -1738,19 +1886,69 @@
           .replace(/"/g, '&quot;');
       }
 
+      function getAllExerciseIds() {
+        const customIds = Object.keys(state.settings.exercises).filter((id) => !DEFAULT_EXERCISE_IDS.includes(id));
+        return [...DEFAULT_EXERCISE_IDS, ...customIds];
+      }
+
+      function getTemplateById(type) {
+        return (state.customTemplates || []).find((t) => t.id === type) || null;
+      }
+
+      function getSessionLabel(type, sessObj = null) {
+        if (type === 'A') return 'Séance A';
+        if (type === 'B') return 'Séance B';
+        const tpl = getTemplateById(type);
+        if (tpl) return tpl.name;
+        if (sessObj && sessObj.typeName) return sessObj.typeName;
+        return 'Séance perso';
+      }
+
       function getActiveExerciseIds(type) {
-        return type === 'B' ? SESSION_B_IDS : SESSION_A_IDS;
+        if (type === 'A') return SESSION_A_IDS;
+        if (type === 'B') return SESSION_B_IDS;
+        const tpl = getTemplateById(type);
+        if (tpl && Array.isArray(tpl.items)) {
+          return tpl.items.map((it) => it.exId);
+        }
+        return SESSION_A_IDS;
+      }
+
+      function getExerciseConfigForSession(type, exId) {
+        const base = state.settings.exercises[exId] || DEFAULT_EXERCISES[exId] || {
+          id: exId, name: exId, shortName: exId, group: 'Autre', sets: 3, minReps: 6, maxReps: 10, unilateral: false
+        };
+        const tpl = getTemplateById(type);
+        if (tpl && Array.isArray(tpl.items)) {
+          const item = tpl.items.find((it) => it.exId === exId);
+          if (item) {
+            return {
+              ...base,
+              sets: item.sets || base.sets,
+              minReps: item.minReps || base.minReps,
+              maxReps: item.maxReps || base.maxReps
+            };
+          }
+        }
+        return base;
       }
 
       function createEmptySet() {
         return { weight: '', reps: '', repsL: '', repsR: '', rir: '1', done: false };
       }
 
-      function buildEmptyDraft(type, exercisesCfg) {
-        const ids = getActiveExerciseIds(type);
+      function buildEmptyDraft(type, exercisesCfg, customTemplates = []) {
+        let ids = SESSION_A_IDS;
+        let tpl = null;
+        if (type === 'B') ids = SESSION_B_IDS;
+        else if (type !== 'A') {
+          tpl = customTemplates.find((t) => t.id === type);
+          ids = tpl && Array.isArray(tpl.items) ? tpl.items.map((it) => it.exId) : SESSION_A_IDS;
+        }
         const exercises = {};
         ids.forEach((id) => {
-          const count = (exercisesCfg[id] && exercisesCfg[id].sets) || DEFAULT_EXERCISES[id].sets;
+          const tplItem = tpl && tpl.items ? tpl.items.find((it) => it.exId === id) : null;
+          const count = (tplItem && tplItem.sets) || (exercisesCfg[id] && exercisesCfg[id].sets) || 3;
           exercises[id] = Array.from({ length: count }, () => createEmptySet());
         });
         return { date: getTodayISO(), notes: '', exercises };
@@ -1808,22 +2006,38 @@
             activeType: 'A',
             settings: defaultSettings,
             machineSettings: {},
+            customTemplates: [],
             sessions: [],
             drafts: {
-              A: buildEmptyDraft('A', defaultSettings.exercises),
-              B: buildEmptyDraft('B', defaultSettings.exercises)
+              A: buildEmptyDraft('A', defaultSettings.exercises, []),
+              B: buildEmptyDraft('B', defaultSettings.exercises, [])
             }
           };
         }
 
         const mergedExercises = JSON.parse(JSON.stringify(DEFAULT_EXERCISES));
         if (parsed.settings && parsed.settings.exercises) {
-          ALL_EXERCISE_IDS.forEach((id) => {
-            if (parsed.settings.exercises[id]) {
+          Object.keys(parsed.settings.exercises).forEach((id) => {
+            if (DEFAULT_EXERCISES[id]) {
               mergedExercises[id] = {
                 ...mergedExercises[id],
                 ...parsed.settings.exercises[id],
                 canToggleUnilateral: DEFAULT_EXERCISES[id].canToggleUnilateral
+              };
+            } else if (!['laterals', 'panatta', 'lowrow'].includes(id)) {
+              // Conserver les exercices personnalisés
+              mergedExercises[id] = {
+                id,
+                name: parsed.settings.exercises[id].name || id,
+                shortName: parsed.settings.exercises[id].shortName || parsed.settings.exercises[id].name || id,
+                group: parsed.settings.exercises[id].group || 'Autre',
+                sets: parsed.settings.exercises[id].sets || 3,
+                minReps: parsed.settings.exercises[id].minReps || 6,
+                maxReps: parsed.settings.exercises[id].maxReps || 10,
+                unilateral: Boolean(parsed.settings.exercises[id].unilateral),
+                canToggleUnilateral: true,
+                indirect: parsed.settings.exercises[id].indirect || null,
+                isCustom: true
               };
             }
           });
@@ -1851,42 +2065,33 @@
         if (machineSettings.panatta && !machineSettings.panatta_lat) machineSettings.panatta_lat = machineSettings.panatta;
         if (machineSettings.lowrow && !machineSettings.low_row) machineSettings.low_row = machineSettings.lowrow;
 
+        const customTemplates = Array.isArray(parsed.customTemplates) ? parsed.customTemplates : [];
         const sessions = sortSessions(Array.isArray(parsed.sessions) ? parsed.sessions : []);
         const suggested = sessions.length > 0 && sessions[0].type === 'A' ? 'B' : 'A';
 
-        const drafts = {
-          A: buildEmptyDraft('A', settings.exercises),
-          B: buildEmptyDraft('B', settings.exercises)
-        };
+        const validTypes = ['A', 'B', ...customTemplates.map((t) => t.id)];
+        const drafts = {};
+        validTypes.forEach((t) => {
+          drafts[t] = buildEmptyDraft(t, settings.exercises, customTemplates);
+          if (parsed.drafts && parsed.drafts[t] && parsed.drafts[t].exercises) {
+            drafts[t].date = parsed.drafts[t].date || getTodayISO();
+            drafts[t].notes = parsed.drafts[t].notes || '';
+            Object.keys(drafts[t].exercises).forEach((exId) => {
+              if (Array.isArray(parsed.drafts[t].exercises[exId]) && parsed.drafts[t].exercises[exId].length > 0) {
+                drafts[t].exercises[exId] = parsed.drafts[t].exercises[exId];
+              }
+            });
+          }
+        });
 
-        if (parsed.drafts) {
-          ['A', 'B'].forEach((t) => {
-            if (parsed.drafts[t] && parsed.drafts[t].exercises) {
-              drafts[t].date = parsed.drafts[t].date || getTodayISO();
-              drafts[t].notes = parsed.drafts[t].notes || '';
-              getActiveExerciseIds(t).forEach((id) => {
-                if (Array.isArray(parsed.drafts[t].exercises[id]) && parsed.drafts[t].exercises[id].length > 0) {
-                  drafts[t].exercises[id] = parsed.drafts[t].exercises[id];
-                }
-              });
-            }
-          });
-        } else if (parsed.draft && parsed.draft.exercises) {
-          const t = parsed.draft.type === 'B' ? 'B' : 'A';
-          drafts[t].date = parsed.draft.date || getTodayISO();
-          drafts[t].notes = parsed.draft.notes || '';
-          getActiveExerciseIds(t).forEach((id) => {
-            if (Array.isArray(parsed.draft.exercises[id]) && parsed.draft.exercises[id].length > 0) {
-              drafts[t].exercises[id] = parsed.draft.exercises[id];
-            }
-          });
-        }
+        const activeType = validTypes.includes(parsed.activeType) ? parsed.activeType : suggested;
 
         return {
           updatedAt: Number(parsed.updatedAt) || 0,
-          activeType: parsed.activeType === 'B' ? 'B' : (parsed.activeType === 'A' ? 'A' : suggested),
+          activeType,
           settings,
           machineSettings,
+          customTemplates,
           sessions,
           drafts
         };
@@ -1902,11 +2107,16 @@
       }
 
       let state = loadAllState();
+      let sessionSubTab = 'workout'; // 'workout' | 'builder'
       let historyFilter = 'ALL';
       let progressSubTab = 'charts';
       let progressMetric = 'weight';
       let confirmCallback = null;
       let cloudPushTimer = null;
+
+      // État temporaire du constructeur de séance
+      let builderEditingId = null;
+      let builderItems = []; // [{ exId, sets, minReps, maxReps, machine }]
 
       function setSyncStatus(mode, text) {
         const dot = document.getElementById('sync-dot');
@@ -1981,6 +2191,9 @@
       }
 
       function currentDraft() {
+        if (!state.drafts[state.activeType]) {
+          state.drafts[state.activeType] = buildEmptyDraft(state.activeType, state.settings.exercises, state.customTemplates);
+        }
         return state.drafts[state.activeType];
       }
 
@@ -2015,7 +2228,7 @@
       });
 
       // =======================================================================
-      // 5. ONGLET SÉANCE (DOUBLE PROGRESSION + RÉGLAGES MACHINE SYNCHRONISÉS)
+      // 5. ONGLET SÉANCE : SAISIE + CONSTRUCTEUR DE SÉANCE
       // =======================================================================
       function getLastSessionByType(type) {
         return state.sessions.find((s) => s.type === type) || null;
@@ -2038,9 +2251,10 @@
       }
 
       function formatLastExerciseSummary(type, exId, cfg) {
+        const label = getSessionLabel(type);
         const last = getLastSessionByType(type);
         if (!last || !last.exercises || !Array.isArray(last.exercises[exId])) {
-          return `Dernière Séance ${type} : aucune donnée`;
+          return `Dernière (${label}) : aucune donnée`;
         }
         const parts = last.exercises[exId]
           .filter((s) => s.weight !== '' || s.reps !== '' || s.repsL !== '' || s.repsR !== '')
@@ -2048,8 +2262,8 @@
             const r = cfg.unilateral ? `${s.repsL || 0}G/${s.repsR || 0}D` : `${s.reps || 0}`;
             return `<strong>${s.weight || 0}kg</strong>×${r}`;
           });
-        if (parts.length === 0) return `Dernière Séance ${type} : aucune donnée`;
-        return `Dernière ${type} (${formatDateFR(last.date)}) : ${parts.join(' · ')}`;
+        if (parts.length === 0) return `Dernière (${label}) : aucune donnée`;
+        return `Dernière (${formatDateFR(last.date)}) : ${parts.join(' · ')}`;
       }
 
       function updateSetsCounter() {
@@ -2065,21 +2279,60 @@
         document.getElementById('sets-progress-text').textContent = `${done} / ${total} séries`;
       }
 
+      function renderSessionTypeSelector() {
+        const wrap = document.getElementById('session-type-selector');
+        const type = state.activeType;
+
+        let html = `
+          <button data-sel-type="A" type="button" class="ab-btn ${type === 'A' ? 'active-a' : ''}">
+            <strong>Séance A</strong>
+            <span>Pecs · Tri · Ép · Abdos · Quads</span>
+          </button>
+          <button data-sel-type="B" type="button" class="ab-btn ${type === 'B' ? 'active-b' : ''}">
+            <strong>Séance B</strong>
+            <span>Dos · Bi · Ép · Ischios</span>
+          </button>
+        `;
+
+        (state.customTemplates || []).forEach((tpl) => {
+          const sub = tpl.subtitle || `${(tpl.items || []).length} exercice(s)`;
+          html += `
+            <button data-sel-type="${tpl.id}" type="button" class="ab-btn ${type === tpl.id ? 'active-custom' : ''}">
+              <strong>${escapeHTML(tpl.name)}</strong>
+              <span>${escapeHTML(sub)}</span>
+            </button>
+          `;
+        });
+
+        wrap.innerHTML = html;
+      }
+
       function renderSessionTab() {
+        document.querySelectorAll('[data-sess-sub]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.sessSub === sessionSubTab);
+        });
+        document.getElementById('session-sub-workout').classList.toggle('hidden', sessionSubTab !== 'workout');
+        document.getElementById('session-sub-builder').classList.toggle('hidden', sessionSubTab !== 'builder');
+
+        if (sessionSubTab === 'builder') {
+          renderBuilderTab();
+          return;
+        }
+
+        renderSessionTypeSelector();
+
         const type = state.activeType;
         const d = currentDraft();
-
-        document.getElementById('btn-type-A').className = `ab-btn ${type === 'A' ? 'active-a' : ''}`;
-        document.getElementById('btn-type-B').className = `ab-btn ${type === 'B' ? 'active-b' : ''}`;
         document.getElementById('session-date').value = d.date;
         document.getElementById('session-notes').value = d.notes || '';
 
         const suggEl = document.getElementById('suggestion-text');
         if (state.sessions.length > 0) {
           const last = state.sessions[0];
+          const lastLbl = getSessionLabel(last.type, last);
           const next = last.type === 'A' ? 'B' : 'A';
           const color = next === 'A' ? 'var(--emerald)' : 'var(--blue)';
-          suggEl.innerHTML = `Dernière : <strong>Séance ${last.type}</strong> (${formatDateFR(last.date)}) &rarr; Suggestion : <strong style="color:${color}">Séance ${next}</strong>`;
+          suggEl.innerHTML = `Dernière : <strong>${escapeHTML(lastLbl)}</strong> (${formatDateFR(last.date)}) &rarr; Suggestion : <strong style="color:${color}">Séance ${next}</strong>`;
         } else {
           suggEl.textContent = 'Première séance : commence par la Séance A.';
         }
@@ -2091,7 +2344,7 @@
 
         const ids = getActiveExerciseIds(type);
         ids.forEach((exId, orderIdx) => {
-          const cfg = state.settings.exercises[exId];
+          const cfg = getExerciseConfigForSession(type, exId);
           if (!Array.isArray(d.exercises[exId]) || d.exercises[exId].length === 0) {
             d.exercises[exId] = Array.from({ length: cfg.sets }, () => createEmptySet());
           }
@@ -2106,10 +2359,10 @@
             const prevHits = hitsTopOfRange(prev, cfg);
             const showUp = currHits || prevHits;
 
-            let prevStr = `Préc. ${type} : —`;
+            let prevStr = 'Préc. : —';
             if (prev && (prev.weight !== '' || prev.reps !== '' || prev.repsL !== '' || prev.repsR !== '')) {
               const rTxt = cfg.unilateral ? `${prev.repsL || 0}G/${prev.repsR || 0}D` : `${prev.reps || 0} reps`;
-              prevStr = `Préc. ${type} : <strong>${prev.weight || 0}kg</strong> × ${rTxt} (RIR ${prev.rir ?? '1'})`;
+              prevStr = `Préc. : <strong>${prev.weight || 0}kg</strong> × ${rTxt} (RIR ${prev.rir ?? '1'})`;
             }
 
             const repsInput = cfg.unilateral
@@ -2185,9 +2438,9 @@
               <div class="ex-title-group">
                 <span class="ex-num">${orderIdx + 1}</span>
                 <div>
-                  <h3 class="ex-name">${cfg.name}</h3>
+                  <h3 class="ex-name">${escapeHTML(cfg.name)}</h3>
                   <div class="badges-row">
-                    <span class="badge ${grpClass}">${cfg.group}</span>
+                    <span class="badge ${grpClass}">${escapeHTML(cfg.group)}</span>
                     <span class="badge badge-neutral">${sets.length} × ${cfg.minReps}–${cfg.maxReps} reps</span>
                     ${cfg.unilateral ? '<span class="badge badge-amber">Unilatéral G/D</span>' : ''}
                   </div>
@@ -2221,6 +2474,304 @@
         });
       }
 
+      // ---- Constructeur de séance ----
+      function renderBuilderTab() {
+        // Remplir le menu des exercices existants
+        const sel = document.getElementById('builder-existing-select');
+        sel.innerHTML = '';
+        getAllExerciseIds().forEach((id) => {
+          const cfg = state.settings.exercises[id];
+          const opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = `${cfg.shortName} (${cfg.group})`;
+          sel.appendChild(opt);
+        });
+
+        document.getElementById('builder-form-title').textContent = builderEditingId
+          ? 'Modifier la séance personnalisée'
+          : 'Nouvelle séance personnalisée';
+        document.getElementById('builder-reset-btn').classList.toggle('hidden', !builderEditingId);
+        document.getElementById('builder-ex-count').textContent = String(builderItems.length);
+
+        const listEl = document.getElementById('builder-items-list');
+        if (builderItems.length === 0) {
+          listEl.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-dim); font-size:12.5px; border:1px dashed var(--border); border-radius:var(--radius-md);">Aucun exercice ajouté. Sélectionne un exercice ci-dessus pour commencer.</div>`;
+        } else {
+          listEl.innerHTML = '';
+          builderItems.forEach((item, idx) => {
+            const cfg = state.settings.exercises[item.exId] || { name: item.exId, group: 'Autre' };
+            const div = document.createElement('div');
+            div.className = 'builder-ex-item';
+            div.innerHTML = `
+              <div class="builder-ex-head">
+                <div>
+                  <div style="font-size:13.5px; font-weight:700; color:#fff;">${idx + 1}. ${escapeHTML(cfg.name)}</div>
+                  <div class="badges-row" style="margin-top:4px;">
+                    <span class="badge ${getGroupBadgeClass(cfg.group)}">${escapeHTML(cfg.group)}</span>
+                    ${cfg.unilateral ? '<span class="badge badge-amber">Unilatéral</span>' : ''}
+                  </div>
+                </div>
+                <div class="builder-ex-actions">
+                  <button type="button" class="btn-mini" data-bact="up" data-bidx="${idx}" title="Monter">↑</button>
+                  <button type="button" class="btn-mini" data-bact="down" data-bidx="${idx}" title="Descendre">↓</button>
+                  <button type="button" class="btn-mini" data-bact="del" data-bidx="${idx}" style="color:#fca5a5;" title="Retirer">✕</button>
+                </div>
+              </div>
+
+              <div class="setting-inputs">
+                <div class="input-col">
+                  <label>Séries eff.</label>
+                  <input type="number" inputmode="numeric" min="1" max="6" value="${item.sets}"
+                    data-bidx="${idx}" data-bfield="sets" class="num-input builder-item-inp" style="height:38px;" />
+                </div>
+                <div class="input-col">
+                  <label>Reps min</label>
+                  <input type="number" inputmode="numeric" min="1" max="30" value="${item.minReps}"
+                    data-bidx="${idx}" data-bfield="minReps" class="num-input builder-item-inp" style="height:38px;" />
+                </div>
+                <div class="input-col">
+                  <label>Reps max</label>
+                  <input type="number" inputmode="numeric" min="1" max="40" value="${item.maxReps}"
+                    data-bidx="${idx}" data-bfield="maxReps" class="num-input builder-item-inp" style="height:38px;" />
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label" style="font-size:10px; color:#fbbf24;">Réglages machine (facultatif — modifiable plus tard)</label>
+                <input type="text" class="machine-input builder-item-inp" data-bidx="${idx}" data-bfield="machine"
+                  value="${escapeHTML(item.machine || '')}" placeholder="Ex : Siège cran 4, cale 2..." />
+              </div>
+            `;
+            listEl.appendChild(div);
+          });
+        }
+
+        // Liste des séances personnalisées déjà enregistrées
+        const tplListEl = document.getElementById('builder-templates-list');
+        if (!state.customTemplates || state.customTemplates.length === 0) {
+          tplListEl.innerHTML = `<div style="font-size:12.5px; color:var(--text-dim); text-align:center; padding:12px;">Aucune séance personnalisée pour l'instant.</div>`;
+        } else {
+          tplListEl.innerHTML = '';
+          state.customTemplates.forEach((tpl) => {
+            const totalSets = (tpl.items || []).reduce((acc, it) => acc + (parseInt(it.sets, 10) || 0), 0);
+            const row = document.createElement('div');
+            row.className = 'builder-tpl-row';
+            row.innerHTML = `
+              <div>
+                <div style="font-size:14px; font-weight:800; color:#fff;">${escapeHTML(tpl.name)}</div>
+                <div style="font-size:11.5px; color:var(--text-muted);">${(tpl.items || []).length} exos · ${totalSets} séries effectives${tpl.subtitle ? ' · ' + escapeHTML(tpl.subtitle) : ''}</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn-secondary" data-tpl-act="edit" data-tpl-id="${tpl.id}" style="padding:7px 11px; font-size:12px;">Modifier</button>
+                <button type="button" class="btn-danger" data-tpl-act="delete" data-tpl-id="${tpl.id}" style="padding:7px 11px; font-size:12px;">Supprimer</button>
+              </div>
+            `;
+            tplListEl.appendChild(row);
+          });
+        }
+      }
+
+      function resetBuilderForm() {
+        builderEditingId = null;
+        builderItems = [];
+        document.getElementById('builder-name').value = '';
+        document.getElementById('builder-subtitle').value = '';
+        renderBuilderTab();
+      }
+
+      document.querySelectorAll('[data-sess-sub]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sessionSubTab = btn.dataset.sessSub;
+          renderSessionTab();
+        });
+      });
+
+      document.getElementById('session-type-selector').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-sel-type]');
+        if (!btn) return;
+        const nextType = btn.dataset.selType;
+        if (state.activeType === nextType) return;
+        state.activeType = nextType;
+        persistState();
+        renderSessionTab();
+      });
+
+      document.getElementById('builder-add-existing-btn').addEventListener('click', () => {
+        const exId = document.getElementById('builder-existing-select').value;
+        if (!exId) return;
+        if (builderItems.some((it) => it.exId === exId)) {
+          showToast('Cet exercice est déjà dans la séance', true);
+          return;
+        }
+        const cfg = state.settings.exercises[exId];
+        builderItems.push({
+          exId,
+          sets: cfg.sets || 3,
+          minReps: cfg.minReps || 6,
+          maxReps: cfg.maxReps || 10,
+          machine: state.machineSettings[exId] || ''
+        });
+        renderBuilderTab();
+      });
+
+      document.getElementById('builder-create-ex-btn').addEventListener('click', () => {
+        const nameInp = document.getElementById('new-ex-name');
+        const name = nameInp.value.trim();
+        if (!name) {
+          showToast('Indique le nom du nouvel exercice', true);
+          return;
+        }
+        const group = document.getElementById('new-ex-group').value;
+        const indVal = document.getElementById('new-ex-indirect').value;
+        const unilateral = document.getElementById('new-ex-unilat').checked;
+
+        let indirect = null;
+        if (indVal !== 'none') {
+          const [secGroup, factor] = indVal.split(':');
+          indirect = { [secGroup]: parseFloat(factor) };
+        }
+
+        const newId = `custom_${Date.now()}`;
+        state.settings.exercises[newId] = {
+          id: newId,
+          name,
+          shortName: name,
+          group,
+          sets: 3,
+          minReps: 6,
+          maxReps: 10,
+          unilateral,
+          canToggleUnilateral: true,
+          indirect,
+          isCustom: true
+        };
+
+        builderItems.push({
+          exId: newId,
+          sets: 3,
+          minReps: 6,
+          maxReps: 10,
+          machine: ''
+        });
+
+        nameInp.value = '';
+        document.getElementById('new-ex-indirect').value = 'none';
+        document.getElementById('new-ex-unilat').checked = false;
+        persistState();
+        renderBuilderTab();
+        showToast(`Exercice « ${name} » ajouté`);
+      });
+
+      document.getElementById('builder-items-list').addEventListener('input', (e) => {
+        if (!e.target.classList.contains('builder-item-inp')) return;
+        const idx = parseInt(e.target.dataset.bidx, 10);
+        const field = e.target.dataset.bfield;
+        if (!builderItems[idx]) return;
+        if (field === 'machine') {
+          builderItems[idx].machine = e.target.value;
+        } else {
+          builderItems[idx][field] = parseInt(e.target.value, 10) || 1;
+        }
+      });
+
+      document.getElementById('builder-items-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-bact]');
+        if (!btn) return;
+        const act = btn.dataset.bact;
+        const idx = parseInt(btn.dataset.bidx, 10);
+        if (act === 'del') {
+          builderItems.splice(idx, 1);
+        } else if (act === 'up' && idx > 0) {
+          [builderItems[idx - 1], builderItems[idx]] = [builderItems[idx], builderItems[idx - 1]];
+        } else if (act === 'down' && idx < builderItems.length - 1) {
+          [builderItems[idx + 1], builderItems[idx]] = [builderItems[idx], builderItems[idx + 1]];
+        }
+        renderBuilderTab();
+      });
+
+      document.getElementById('builder-reset-btn').addEventListener('click', resetBuilderForm);
+
+      document.getElementById('builder-save-tpl-btn').addEventListener('click', () => {
+        const name = document.getElementById('builder-name').value.trim();
+        const subtitle = document.getElementById('builder-subtitle').value.trim();
+
+        if (!name) {
+          showToast('Donne un nom à ta séance', true);
+          return;
+        }
+        if (builderItems.length === 0) {
+          showToast('Ajoute au moins un exercice', true);
+          return;
+        }
+
+        // Sauvegarder les réglages machine saisis (si renseignés)
+        const cleanItems = builderItems.map((it) => {
+          if (it.machine && it.machine.trim()) {
+            state.machineSettings[it.exId] = it.machine.trim();
+          }
+          return {
+            exId: it.exId,
+            sets: Math.max(1, Math.min(6, parseInt(it.sets, 10) || 3)),
+            minReps: Math.max(1, parseInt(it.minReps, 10) || 6),
+            maxReps: Math.max(1, parseInt(it.maxReps, 10) || 10)
+          };
+        });
+
+        let savedId = builderEditingId;
+        if (builderEditingId) {
+          const idx = state.customTemplates.findIndex((t) => t.id === builderEditingId);
+          if (idx !== -1) {
+            state.customTemplates[idx] = { id: builderEditingId, name, subtitle, items: cleanItems };
+          }
+        } else {
+          savedId = `tpl_${Date.now()}`;
+          state.customTemplates.push({ id: savedId, name, subtitle, items: cleanItems });
+        }
+
+        // Mettre à jour ou créer le brouillon de cette séance
+        state.drafts[savedId] = buildEmptyDraft(savedId, state.settings.exercises, state.customTemplates);
+        state.activeType = savedId;
+        sessionSubTab = 'workout';
+        resetBuilderForm();
+        persistState(true);
+        renderAll();
+        showToast(`Séance « ${name} » enregistrée !`);
+      });
+
+      document.getElementById('builder-templates-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-tpl-act]');
+        if (!btn) return;
+        const act = btn.dataset.tplAct;
+        const id = btn.dataset.tplId;
+        const tpl = getTemplateById(id);
+        if (!tpl) return;
+
+        if (act === 'edit') {
+          builderEditingId = tpl.id;
+          document.getElementById('builder-name').value = tpl.name || '';
+          document.getElementById('builder-subtitle').value = tpl.subtitle || '';
+          builderItems = (tpl.items || []).map((it) => ({
+            exId: it.exId,
+            sets: it.sets || 3,
+            minReps: it.minReps || 6,
+            maxReps: it.maxReps || 10,
+            machine: state.machineSettings[it.exId] || ''
+          }));
+          renderBuilderTab();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (act === 'delete') {
+          openConfirm(`Supprimer « ${tpl.name} » ?`, 'Le modèle sera retiré du sélecteur. Tes séances déjà enregistrées dans l\'historique sont conservées.', () => {
+            state.customTemplates = state.customTemplates.filter((t) => t.id !== id);
+            delete state.drafts[id];
+            if (state.activeType === id) state.activeType = 'A';
+            if (builderEditingId === id) resetBuilderForm();
+            persistState(true);
+            renderAll();
+            showToast('Séance supprimée');
+          });
+        }
+      });
+
       const syncBadgeTimers = {};
 
       document.getElementById('exercises-list').addEventListener('input', (e) => {
@@ -2246,7 +2797,7 @@
         d.exercises[exId][idx][field] = e.target.value;
         persistState();
 
-        const cfg = state.settings.exercises[exId];
+        const cfg = getExerciseConfigForSession(state.activeType, exId);
         const st = d.exercises[exId][idx];
         const prev = getPreviousSet(state.activeType, exId, idx);
         const badge = document.querySelector(`[data-upbadge="${exId}-${idx}"]`);
@@ -2307,20 +2858,6 @@
         }
       });
 
-      document.getElementById('btn-type-A').addEventListener('click', () => {
-        if (state.activeType === 'A') return;
-        state.activeType = 'A';
-        persistState();
-        renderSessionTab();
-      });
-
-      document.getElementById('btn-type-B').addEventListener('click', () => {
-        if (state.activeType === 'B') return;
-        state.activeType = 'B';
-        persistState();
-        renderSessionTab();
-      });
-
       document.getElementById('session-date').addEventListener('change', (e) => {
         currentDraft().date = e.target.value || getTodayISO();
         persistState();
@@ -2335,7 +2872,7 @@
         const type = state.activeType;
         const last = getLastSessionByType(type);
         if (!last) {
-          showToast(`Aucune Séance ${type} précédente trouvée`, true);
+          showToast(`Aucune « ${getSessionLabel(type)} » précédente trouvée`, true);
           return;
         }
         const d = currentDraft();
@@ -2360,8 +2897,8 @@
       });
 
       document.getElementById('clear-draft-btn').addEventListener('click', () => {
-        openConfirm('Vider le brouillon ?', `Toutes les cases saisies pour cette Séance ${state.activeType} seront effacées.`, () => {
-          state.drafts[state.activeType] = buildEmptyDraft(state.activeType, state.settings.exercises);
+        openConfirm('Vider le brouillon ?', `Toutes les cases saisies pour ${getSessionLabel(state.activeType)} seront effacées.`, () => {
+          state.drafts[state.activeType] = buildEmptyDraft(state.activeType, state.settings.exercises, state.customTemplates);
           persistState(true);
           renderSessionTab();
           showToast('Brouillon vidé');
@@ -2370,6 +2907,7 @@
 
       document.getElementById('save-session-btn').addEventListener('click', () => {
         const type = state.activeType;
+        const label = getSessionLabel(type);
         const d = currentDraft();
         const ids = getActiveExerciseIds(type);
 
@@ -2396,6 +2934,7 @@
         const record = {
           id: `sess_${Date.now()}`,
           type,
+          typeName: label,
           date: d.date || getTodayISO(),
           createdAt: Date.now(),
           notes: (d.notes || '').trim(),
@@ -2404,11 +2943,13 @@
         };
 
         state.sessions.unshift(record);
-        state.drafts[type] = buildEmptyDraft(type, state.settings.exercises);
-        state.activeType = type === 'A' ? 'B' : 'A';
+        state.drafts[type] = buildEmptyDraft(type, state.settings.exercises, state.customTemplates);
+        if (type === 'A' || type === 'B') {
+          state.activeType = type === 'A' ? 'B' : 'A';
+        }
         persistState(true);
         renderAll();
-        showToast(`Séance ${type} enregistrée !`);
+        showToast(`${label} enregistrée !`);
       });
 
       // =======================================================================
@@ -2519,8 +3060,21 @@
       // 7. ONGLET HISTORIQUE + EXPORT / IMPORT
       // =======================================================================
       function renderHistoryTab() {
+        const pillsWrap = document.getElementById('history-filter-pills');
+        const hasCustom = state.sessions.some((s) => s.type !== 'A' && s.type !== 'B') || (state.customTemplates || []).length > 0;
+        pillsWrap.innerHTML = `
+          <button data-filter="ALL" class="pill-btn ${historyFilter === 'ALL' ? 'active' : ''}">Toutes</button>
+          <button data-filter="A" class="pill-btn ${historyFilter === 'A' ? 'active' : ''}">Séance A</button>
+          <button data-filter="B" class="pill-btn ${historyFilter === 'B' ? 'active' : ''}">Séance B</button>
+          ${hasCustom ? `<button data-filter="CUSTOM" class="pill-btn ${historyFilter === 'CUSTOM' ? 'active' : ''}">Perso</button>` : ''}
+        `;
+
         const listEl = document.getElementById('history-list');
-        const filtered = state.sessions.filter((s) => historyFilter === 'ALL' || s.type === historyFilter);
+        const filtered = state.sessions.filter((s) => {
+          if (historyFilter === 'ALL') return true;
+          if (historyFilter === 'CUSTOM') return s.type !== 'A' && s.type !== 'B';
+          return s.type === historyFilter;
+        });
 
         if (filtered.length === 0) {
           listEl.innerHTML = `<div class="card" style="text-align:center; color:var(--text-dim); padding:32px;">Aucune séance enregistrée.</div>`;
@@ -2551,7 +3105,7 @@
 
             bodyHTML += `
               <div class="hist-ex-block">
-                <div class="hist-ex-name">${cfg.shortName}</div>
+                <div class="hist-ex-name">${escapeHTML(cfg.shortName)}</div>
                 ${mNote}
                 <div>${chips}</div>
               </div>
@@ -2568,13 +3122,16 @@
             </div>
           </div>`;
 
+          const badgeCls = sess.type === 'A' ? 'badge-emerald' : (sess.type === 'B' ? 'badge-blue' : 'badge-purple');
+          const lbl = getSessionLabel(sess.type, sess);
+
           const card = document.createElement('div');
           card.className = 'history-card';
           card.innerHTML = `
             <details>
               <summary>
                 <div style="display:flex; align-items:center; gap:10px;">
-                  <span class="badge ${sess.type === 'A' ? 'badge-emerald' : 'badge-blue'}" style="padding:4px 10px; font-size:12px;">Séance ${sess.type}</span>
+                  <span class="badge ${badgeCls}" style="padding:4px 10px; font-size:12px;">${escapeHTML(lbl)}</span>
                   <div>
                     <div class="tabular" style="font-weight:700; font-size:14px;">${formatDateFR(sess.date)}</div>
                     <div style="font-size:11.5px; color:var(--text-muted);">${totalSets} séries enregistrées</div>
@@ -2589,12 +3146,11 @@
         });
       }
 
-      document.querySelectorAll('.pill-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          historyFilter = btn.dataset.filter;
-          document.querySelectorAll('.pill-btn').forEach((b) => b.classList.toggle('active', b.dataset.filter === historyFilter));
-          renderHistoryTab();
-        });
+      document.getElementById('history-filter-pills').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-filter]');
+        if (!btn) return;
+        historyFilter = btn.dataset.filter;
+        renderHistoryTab();
       });
 
       document.getElementById('history-list').addEventListener('click', (e) => {
@@ -2628,13 +3184,14 @@
         }
         const rows = [['Date', 'Seance', 'Exercice', 'Reglages_Machine', 'Serie', 'Charge_kg', 'Reps', 'Reps_G', 'Reps_D', 'RIR', 'Notes']];
         state.sessions.forEach((s) => {
+          const lbl = getSessionLabel(s.type, s).replace(/"/g, '""');
           Object.keys(s.exercises || {}).forEach((exId) => {
             const sets = s.exercises[exId] || [];
             const name = ((state.settings.exercises[exId]?.name) || exId).replace(/"/g, '""');
             const mSet = ((s.machineSettings && s.machineSettings[exId]) || '').replace(/"/g, '""');
             sets.forEach((st, idx) => {
               rows.push([
-                s.date, s.type, `"${name}"`, `"${mSet}"`, idx + 1,
+                s.date, `"${lbl}"`, `"${name}"`, `"${mSet}"`, idx + 1,
                 st.weight || '', st.reps || '', st.repsL || '', st.repsR || '', st.rir || '',
                 `"${(s.notes || '').replace(/"/g, '""')}"`
               ]);
@@ -2652,6 +3209,7 @@
           exportedAt: new Date().toISOString(),
           settings: state.settings,
           machineSettings: state.machineSettings,
+          customTemplates: state.customTemplates,
           sessions: state.sessions
         }, null, 2);
         triggerDownload(payload, `tracker_ab_backup_${getTodayISO()}.json`, 'application/json');
@@ -2670,19 +3228,22 @@
             if (data.settings && data.settings.exercises) {
               state.settings.autoStartTimer = Boolean(data.settings.autoStartTimer);
               if (data.settings.autoStartSeconds) state.settings.autoStartSeconds = data.settings.autoStartSeconds;
-              ALL_EXERCISE_IDS.forEach((id) => {
-                if (data.settings.exercises[id]) {
-                  state.settings.exercises[id] = {
-                    ...DEFAULT_EXERCISES[id],
-                    ...data.settings.exercises[id],
-                    canToggleUnilateral: DEFAULT_EXERCISES[id].canToggleUnilateral
-                  };
-                }
+              Object.keys(data.settings.exercises).forEach((id) => {
+                state.settings.exercises[id] = {
+                  ...(DEFAULT_EXERCISES[id] || {}),
+                  ...data.settings.exercises[id]
+                };
               });
             }
 
             if (data.machineSettings && typeof data.machineSettings === 'object') {
               state.machineSettings = { ...state.machineSettings, ...data.machineSettings };
+            }
+
+            if (Array.isArray(data.customTemplates)) {
+              const byTplId = new Map((state.customTemplates || []).map((t) => [t.id, t]));
+              data.customTemplates.forEach((t) => { if (t.id && t.name) byTplId.set(t.id, t); });
+              state.customTemplates = Array.from(byTplId.values());
             }
 
             const byId = new Map(state.sessions.map((s) => [s.id, s]));
@@ -2706,15 +3267,16 @@
       // =======================================================================
       function populateProgressSelect() {
         const sel = document.getElementById('progress-ex-select');
+        const allIds = getAllExerciseIds();
         const prev = sel.value || 'bench';
         sel.innerHTML = '';
-        ALL_EXERCISE_IDS.forEach((id) => {
+        allIds.forEach((id) => {
           const opt = document.createElement('option');
           opt.value = id;
           opt.textContent = state.settings.exercises[id].name;
           sel.appendChild(opt);
         });
-        sel.value = ALL_EXERCISE_IDS.includes(prev) ? prev : 'bench';
+        sel.value = allIds.includes(prev) ? prev : 'bench';
       }
 
       function renderWeeklyVolumeSubTab() {
@@ -2758,8 +3320,7 @@
               wk.groups[group].direct += validSets;
               wk.totalSets += validSets;
 
-              // Ajout du volume indirect (séries fractionnelles)
-              const secMap = INDIRECT_FACTORS[exId];
+              const secMap = INDIRECT_FACTORS[exId] || (cfg && cfg.indirect);
               if (secMap) {
                 Object.keys(secMap).forEach((secGroup) => {
                   const factor = secMap[secGroup];
@@ -2780,7 +3341,6 @@
 
         container.innerHTML = '';
 
-        // Légende des 5 couleurs + explication volume indirect
         const legendCard = document.createElement('div');
         legendCard.className = 'card';
         legendCard.innerHTML = `
@@ -2816,7 +3376,7 @@
             return `
               <div class="week-group-pill ${lvl.cls}">
                 <div class="week-group-top">
-                  <span class="week-group-name">${grp}</span>
+                  <span class="week-group-name">${escapeHTML(grp)}</span>
                   <span class="week-group-count tabular">${formatSetsNum(totalEff)}</span>
                 </div>
                 <div class="week-group-status">
@@ -2847,7 +3407,7 @@
       }
 
       function renderProgressTab() {
-        document.querySelectorAll('.subtab-btn').forEach((b) => {
+        document.querySelectorAll('[data-subtab]').forEach((b) => {
           b.classList.toggle('active', b.dataset.subtab === progressSubTab);
         });
         document.getElementById('progress-sub-charts').classList.toggle('hidden', progressSubTab !== 'charts');
@@ -2877,7 +3437,7 @@
             else val = Math.round(w * r * 10) / 10;
             if (val > best) best = val;
           });
-          if (best > 0) points.push({ date: sess.date, type: sess.type, val: best });
+          if (best > 0) points.push({ date: sess.date, type: sess.type, label: getSessionLabel(sess.type, sess), val: best });
         });
 
         const unit = progressMetric === 'volume' ? 'kg·r' : 'kg';
@@ -2936,22 +3496,24 @@
           `;
         }
 
-        const ptsA = [], ptsB = [];
+        const ptsA = [], ptsB = [], ptsC = [];
         points.forEach((p, i) => {
           const c = `${getX(i).toFixed(1)},${getY(p.val).toFixed(1)}`;
           if (p.type === 'A') ptsA.push(c);
-          else ptsB.push(c);
+          else if (p.type === 'B') ptsB.push(c);
+          else ptsC.push(c);
         });
 
         const lineA = ptsA.length > 1 ? `<polyline fill="none" stroke="#10B981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${ptsA.join(' ')}" />` : '';
         const lineB = ptsB.length > 1 ? `<polyline fill="none" stroke="#38BDF8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${ptsB.join(' ')}" />` : '';
+        const lineC = ptsC.length > 1 ? `<polyline fill="none" stroke="#A78BFA" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${ptsC.join(' ')}" />` : '';
 
         let dotsSVG = '', labelsSVG = '';
         const stepLabel = Math.max(1, Math.ceil(points.length / 6));
 
         points.forEach((p, i) => {
           const x = getX(i), y = getY(p.val);
-          const color = p.type === 'A' ? '#10B981' : '#38BDF8';
+          const color = p.type === 'A' ? '#10B981' : (p.type === 'B' ? '#38BDF8' : '#A78BFA');
           dotsSVG += `<circle cx="${x}" cy="${y}" r="6" fill="${color}" stroke="#0B0F17" stroke-width="2" style="cursor:pointer;" data-pt-idx="${i}" class="svg-pt" />`;
           if (i % stepLabel === 0 || i === points.length - 1) {
             const shortDate = p.date ? `${p.date.slice(8, 10)}/${p.date.slice(5, 7)}` : '';
@@ -2959,20 +3521,20 @@
           }
         });
 
-        wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graphique de progression">${gridSVG}${lineA}${lineB}${dotsSVG}${labelsSVG}</svg>`;
+        wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graphique de progression">${gridSVG}${lineA}${lineB}${lineC}${dotsSVG}${labelsSVG}</svg>`;
 
         const lastPt = points[points.length - 1];
-        infoEl.textContent = `Dernier : ${formatDateFR(lastPt.date)} (${lastPt.type}) — ${lastPt.val} ${unit}`;
+        infoEl.textContent = `Dernier : ${formatDateFR(lastPt.date)} (${lastPt.label}) — ${lastPt.val} ${unit}`;
 
         wrap.querySelectorAll('.svg-pt').forEach((c) => {
           c.addEventListener('click', () => {
             const p = points[parseInt(c.dataset.ptIdx, 10)];
-            infoEl.textContent = `${formatDateFR(p.date)} (Séance ${p.type}) — ${p.val} ${unit}`;
+            infoEl.textContent = `${formatDateFR(p.date)} (${p.label}) — ${p.val} ${unit}`;
           });
         });
       }
 
-      document.querySelectorAll('.subtab-btn').forEach((btn) => {
+      document.querySelectorAll('[data-subtab]').forEach((btn) => {
         btn.addEventListener('click', () => {
           progressSubTab = btn.dataset.subtab;
           renderProgressTab();
@@ -2995,13 +3557,15 @@
         document.getElementById('setting-autostart-timer').checked = Boolean(state.settings.autoStartTimer);
         document.getElementById('setting-autostart-sec').value = String(state.settings.autoStartSeconds || 120);
 
+        const allIds = getAllExerciseIds();
+
         const centralList = document.getElementById('machine-settings-central-list');
         centralList.innerHTML = '';
-        ALL_EXERCISE_IDS.forEach((id) => {
+        allIds.forEach((id) => {
           const cfg = state.settings.exercises[id];
           const div = document.createElement('div');
           div.innerHTML = `
-            <label style="display:block; font-size:12px; font-weight:700; color:var(--text-main); margin-bottom:4px;">${cfg.shortName}</label>
+            <label style="display:block; font-size:12px; font-weight:700; color:var(--text-main); margin-bottom:4px;">${escapeHTML(cfg.shortName)}</label>
             <input type="text" class="machine-input central-machine-inp" data-ex="${id}"
               value="${escapeHTML(state.machineSettings[id] || '')}"
               placeholder="Ex : Siège cran 4, cale 2, poulie..." />
@@ -3011,7 +3575,7 @@
 
         const container = document.getElementById('settings-list');
         container.innerHTML = '';
-        ALL_EXERCISE_IDS.forEach((id) => {
+        allIds.forEach((id) => {
           const cfg = state.settings.exercises[id];
           const unilatToggle = cfg.canToggleUnilateral
             ? `
@@ -3025,7 +3589,7 @@
           const row = document.createElement('div');
           row.className = 'setting-row';
           row.innerHTML = `
-            <div style="font-size:13.5px; font-weight:700; color:#fff;">${cfg.name}</div>
+            <div style="font-size:13.5px; font-weight:700; color:#fff;">${escapeHTML(cfg.name)}</div>
             <div class="setting-inputs">
               <div class="input-col">
                 <label>Séries (1–6)</label>
@@ -3085,14 +3649,18 @@
       });
 
       document.getElementById('reset-settings-btn').addEventListener('click', () => {
-        openConfirm('Réinitialiser les objectifs ?', 'Les séries, fourchettes et modes unilatéraux reviendront aux valeurs par défaut. Ton historique et tes réglages machine sont conservés.', () => {
+        openConfirm('Réinitialiser les objectifs ?', 'Les séries, fourchettes et modes unilatéraux par défaut seront restaurés. Ton historique, tes séances perso et tes réglages machine sont conservés.', () => {
+          const keptCustom = {};
+          Object.keys(state.settings.exercises).forEach((id) => {
+            if (!DEFAULT_EXERCISES[id]) keptCustom[id] = state.settings.exercises[id];
+          });
           state.settings = {
             autoStartTimer: false,
             autoStartSeconds: 120,
-            exercises: JSON.parse(JSON.stringify(DEFAULT_EXERCISES))
+            exercises: { ...JSON.parse(JSON.stringify(DEFAULT_EXERCISES)), ...keptCustom }
           };
-          state.drafts.A = buildEmptyDraft('A', state.settings.exercises);
-          state.drafts.B = buildEmptyDraft('B', state.settings.exercises);
+          state.drafts.A = buildEmptyDraft('A', state.settings.exercises, state.customTemplates);
+          state.drafts.B = buildEmptyDraft('B', state.settings.exercises, state.customTemplates);
           persistState(true);
           renderAll();
           showToast('Objectifs réinitialisés');
@@ -3109,6 +3677,7 @@
         document.querySelectorAll('.nav-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.tab === tabName);
         });
+        if (tabName === 'session') renderSessionTab();
         if (tabName === 'history') renderHistoryTab();
         if (tabName === 'progress') renderProgressTab();
         if (tabName === 'settings') renderSettingsTab();
