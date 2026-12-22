@@ -262,13 +262,17 @@
       gap: 4px;
     }
 
+    .subtab-switch.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
     .subtab-btn {
       border: none;
       background: transparent;
       color: var(--text-muted);
-      padding: 9px 10px;
+      padding: 9px 6px;
       border-radius: 9px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.15s;
@@ -393,7 +397,7 @@
     }
 
     /* =========================================================================
-       CONSTRUCTEUR DE SÉANCE (CRÉER UNE SÉANCE)
+       CONSTRUCTEUR DE SÉANCE
        ========================================================================= */
     .builder-grid-2 {
       display: grid;
@@ -946,7 +950,7 @@
     }
 
     /* =========================================================================
-       PROGRESSION (SVG CHART + VOLUME HEBDO PAR MUSCLE)
+       PROGRESSION (COURBES + VOLUME HEBDO + HEATMAP CORPORELLE SVG)
        ========================================================================= */
     .metric-switch {
       display: grid;
@@ -1153,6 +1157,11 @@
       margin-top: 1px;
     }
 
+    .vol-zero {
+      background: rgba(30, 41, 59, 0.7);
+      border-color: #334155;
+      color: #94a3b8;
+    }
     .vol-insuffisant {
       background: rgba(239, 68, 68, 0.16);
       border-color: rgba(239, 68, 68, 0.55);
@@ -1178,6 +1187,59 @@
       border-color: #71717a;
       color: #e4e4e7;
       box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    /* Heatmap Corporelle SVG */
+    .body-views-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .body-view-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 6px 8px;
+      text-align: center;
+    }
+
+    .body-view-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .body-svg {
+      width: 100%;
+      max-width: 210px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .muscle-zone {
+      cursor: pointer;
+      transition: opacity 0.15s, stroke-width 0.15s;
+    }
+
+    .muscle-zone:hover {
+      opacity: 0.88;
+    }
+
+    .muscle-zone.selected {
+      stroke: #ffffff !important;
+      stroke-width: 2.2 !important;
+    }
+
+    .body-detail-box {
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
     }
 
     /* =========================================================================
@@ -1317,7 +1379,6 @@
 
     <!-- ==================== ONGLET 1 : SÉANCE ==================== -->
     <section id="tab-session" class="stack">
-      <!-- Sous-onglets du menu Séance -->
       <div class="card" style="padding:10px;">
         <div class="subtab-switch">
           <button data-sess-sub="workout" type="button" class="subtab-btn active">Saisie séance</button>
@@ -1395,7 +1456,6 @@
             </div>
           </div>
 
-          <!-- Ajouter un exercice existant -->
           <div style="padding-top:10px; border-top:1px solid var(--border);">
             <label for="builder-existing-select" class="field-label">Ajouter un exercice existant</label>
             <div class="builder-add-row">
@@ -1404,7 +1464,6 @@
             </div>
           </div>
 
-          <!-- Créer un nouvel exercice personnalisé -->
           <details style="background:var(--bg-input); border:1px solid var(--border); border-radius:var(--radius-md); padding:10px 12px;">
             <summary style="cursor:pointer; font-size:13px; font-weight:700; color:var(--blue);">
               + Créer un nouvel exercice qui n'est pas dans la liste
@@ -1412,27 +1471,38 @@
             <div class="stack" style="margin-top:10px; gap:8px;">
               <div>
                 <label for="new-ex-name" class="field-label">Nom de l'exercice *</label>
-                <input id="new-ex-name" type="text" class="text-input" placeholder="Ex : Développé militaire machine" />
+                <input id="new-ex-name" type="text" class="text-input" placeholder="Ex : Extension triceps poulie haute / nuque" />
               </div>
               <div class="builder-grid-2">
                 <div>
-                  <label for="new-ex-group" class="field-label">Groupe musculaire</label>
-                  <select id="new-ex-group" class="select-input">
-                    <option value="Pecs">Pecs</option>
-                    <option value="Dos">Dos</option>
-                    <option value="Épaules">Épaules</option>
-                    <option value="Triceps">Triceps</option>
-                    <option value="Biceps">Biceps</option>
-                    <option value="Abdos">Abdos</option>
-                    <option value="Jambes">Jambes</option>
+                  <label for="new-ex-muscle" class="field-label">Muscle principal (pour le corps)</label>
+                  <select id="new-ex-muscle" class="select-input">
+                    <option value="pecs">Pectoraux</option>
+                    <option value="lats">Grand dorsal</option>
+                    <option value="traps">Trapèzes / Rhomboïdes</option>
+                    <option value="delt_ant">Deltoïdes antérieurs</option>
+                    <option value="delt_lat">Deltoïdes latéraux</option>
+                    <option value="delt_post">Deltoïdes postérieurs</option>
+                    <option value="tri_long">Triceps — Chef long (Nuque/Overhead)</option>
+                    <option value="tri_lat">Triceps — Chef latéral &amp; médial (Pushdown)</option>
+                    <option value="biceps">Biceps</option>
+                    <option value="forearms">Avant-bras</option>
+                    <option value="abs">Abdominaux</option>
+                    <option value="obliques">Obliques</option>
+                    <option value="lower_back">Lombaires</option>
+                    <option value="glutes">Fessiers</option>
+                    <option value="quads">Quadriceps</option>
+                    <option value="adductors">Adducteurs</option>
+                    <option value="hamstrings">Ischio-jambiers</option>
+                    <option value="calves">Mollets</option>
                   </select>
                 </div>
                 <div>
                   <label for="new-ex-indirect" class="field-label">Volume indirect (optionnel)</label>
                   <select id="new-ex-indirect" class="select-input">
                     <option value="none">Aucun</option>
-                    <option value="Triceps:0.5">+0,5 Triceps (Poussée)</option>
-                    <option value="Biceps:0.25">+0,25 Biceps (Tirage)</option>
+                    <option value="push">+0,5 Triceps &amp; Delt. ant. (Poussée)</option>
+                    <option value="pull">+0,25 Biceps &amp; Avant-bras (Tirage)</option>
                   </select>
                 </div>
               </div>
@@ -1446,7 +1516,6 @@
             </div>
           </details>
 
-          <!-- Liste des exercices ajoutés à la séance -->
           <div>
             <div class="field-label" style="margin-bottom:8px;">Exercices de cette séance (<span id="builder-ex-count">0</span>)</div>
             <div id="builder-items-list" class="stack"></div>
@@ -1457,7 +1526,6 @@
           </button>
         </div>
 
-        <!-- Séances personnalisées existantes -->
         <div class="card stack">
           <div>
             <h3 style="margin:0; font-size:15px;">Mes séances personnalisées</h3>
@@ -1493,16 +1561,18 @@
     <section id="tab-progress" class="stack hidden">
       <div class="card stack">
         <div>
-          <h2 style="margin:0; font-size:16px;">Progression</h2>
-          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Suivi par exercice et volume hebdomadaire par groupe</div>
+          <h2 style="margin:0; font-size:16px;">Progression &amp; Statistiques</h2>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Courbes, volume hebdomadaire et carte anatomique</div>
         </div>
 
-        <div class="subtab-switch">
-          <button data-subtab="charts" type="button" class="subtab-btn active">Courbes (Exercices)</button>
-          <button data-subtab="weekly" type="button" class="subtab-btn">Volume / semaine</button>
+        <div class="subtab-switch cols-3">
+          <button data-subtab="charts" type="button" class="subtab-btn active">Courbes</button>
+          <button data-subtab="weekly" type="button" class="subtab-btn">Volume / sem.</button>
+          <button data-subtab="body" type="button" class="subtab-btn">Corps</button>
         </div>
       </div>
 
+      <!-- Sous-onglet 3A : Courbes -->
       <div id="progress-sub-charts" class="card stack">
         <select id="progress-ex-select" class="select-input"></select>
 
@@ -1540,7 +1610,11 @@
         </div>
       </div>
 
+      <!-- Sous-onglet 3B : Volume par semaine -->
       <div id="progress-sub-weekly" class="stack hidden"></div>
+
+      <!-- Sous-onglet 3C : Corps anatomique (Heatmap) -->
+      <div id="progress-sub-body" class="stack hidden"></div>
     </section>
 
     <!-- ==================== ONGLET 4 : RÉGLAGES ==================== -->
@@ -1674,7 +1748,7 @@
       'use strict';
 
       // =======================================================================
-      // 1. PROGRAMME, CLÉ LOCALSTORAGE, URL FIREBASE & BARÈMES PAR MUSCLE
+      // 1. PROGRAMME, CLÉ LOCALSTORAGE, URL FIREBASE & ANATOMIE (19 ZONES)
       // =======================================================================
       const STORAGE_KEY = 'upper_ab_tracker_v2';
       const FIREBASE_DB_URL = 'https://applimuscle-default-rtdb.europe-west1.firebasedatabase.app/tracker_v2.json';
@@ -1803,6 +1877,45 @@
         }
       };
 
+      // Métadonnées des 19 zones anatomiques (incluant les 3 chefs du triceps)
+      const ANATOMY_MUSCLES = {
+        pecs:       { name: 'Pectoraux',              group: 'Pecs',    pasAssez: 4, bien: 6, parfaitMin: 8,  parfaitMax: 14 },
+        delt_ant:   { name: 'Deltoïdes antérieurs',   group: 'Épaules', pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 12 },
+        delt_lat:   { name: 'Deltoïdes latéraux',     group: 'Épaules', pasAssez: 4, bien: 6, parfaitMin: 9,  parfaitMax: 16 },
+        delt_post:  { name: 'Deltoïdes postérieurs',  group: 'Épaules', pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 14 },
+        traps:      { name: 'Trapèzes / Rhomboïdes',  group: 'Dos',     pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 14 },
+        lats:       { name: 'Grand dorsal',           group: 'Dos',     pasAssez: 4, bien: 6, parfaitMin: 8,  parfaitMax: 15 },
+        tri_long:   { name: 'Triceps — Chef long',    group: 'Triceps', pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 12 },
+        tri_lat:    { name: 'Triceps — Chef latéral', group: 'Triceps', pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 12 },
+        tri_med:    { name: 'Triceps — Chef médial',  group: 'Triceps', pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 12 },
+        biceps:     { name: 'Biceps brachial',        group: 'Biceps',  pasAssez: 4, bien: 6, parfaitMin: 8,  parfaitMax: 14 },
+        forearms:   { name: 'Avant-bras',             group: 'Biceps',  pasAssez: 2, bien: 4, parfaitMin: 5,  parfaitMax: 12 },
+        abs:        { name: 'Abdominaux (Grand droit)', group: 'Abdos', pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 12 },
+        obliques:   { name: 'Obliques',               group: 'Abdos',   pasAssez: 2, bien: 4, parfaitMin: 5,  parfaitMax: 10 },
+        lower_back: { name: 'Lombaires',              group: 'Dos',     pasAssez: 2, bien: 4, parfaitMin: 5,  parfaitMax: 10 },
+        glutes:     { name: 'Fessiers',               group: 'Jambes',  pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 14 },
+        quads:      { name: 'Quadriceps',             group: 'Jambes',  pasAssez: 4, bien: 6, parfaitMin: 8,  parfaitMax: 14 },
+        adductors:  { name: 'Adducteurs',             group: 'Jambes',  pasAssez: 2, bien: 4, parfaitMin: 5,  parfaitMax: 10 },
+        hamstrings: { name: 'Ischio-jambiers',        group: 'Jambes',  pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 12 },
+        calves:     { name: 'Mollets',                group: 'Jambes',  pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 14 }
+      };
+
+      // Profil anatomique détaillé de chaque exercice de base
+      const DEFAULT_ANATOMY_MAP = {
+        bench:        { pecs: 1, delt_ant: 0.5, tri_lat: 0.5, tri_med: 0.5, tri_long: 0.25 },
+        incline:      { pecs: 1, delt_ant: 0.75, tri_lat: 0.5, tri_med: 0.5, tri_long: 0.25 },
+        triceps:      { tri_lat: 1, tri_med: 1, tri_long: 0.75 },
+        lat_raises:   { delt_lat: 1, traps: 0.25 },
+        abdos_poulie: { abs: 1, obliques: 0.25 },
+        leg_ext:      { quads: 1 },
+        panatta_lat:  { lats: 1, biceps: 0.25, delt_post: 0.25, forearms: 0.25, traps: 0.25 },
+        low_row:      { traps: 1, lats: 0.5, delt_post: 0.5, biceps: 0.25, forearms: 0.25 },
+        pullover:     { lats: 1, pecs: 0.25, tri_long: 0.25 },
+        biceps:       { biceps: 1, forearms: 0.5 },
+        leg_curl:     { hamstrings: 1, calves: 0.25 }
+      };
+
+      // Volume indirect par groupe (pour l'onglet Volume / semaine)
       const INDIRECT_FACTORS = {
         bench: { Triceps: 0.5 },
         incline: { Triceps: 0.5 },
@@ -1871,11 +1984,38 @@
       function getVolumeLevel(setsCount, group) {
         const t = GROUP_THRESHOLDS[group] || DEFAULT_THRESHOLD;
         const target = `${t.parfaitMin}–${t.parfaitMax}`;
-        if (setsCount > t.parfaitMax) return { cls: 'vol-trop-gros',   label: 'Trop gros',   target };
-        if (setsCount >= t.parfaitMin) return { cls: 'vol-parfait',    label: 'Parfait',     target };
-        if (setsCount >= t.bien)       return { cls: 'vol-bien',       label: 'Bien',        target };
-        if (setsCount >= t.pasAssez)   return { cls: 'vol-pas-assez',  label: 'Pas assez',   target };
-        return { cls: 'vol-insuffisant', label: 'Insuffisant', target };
+        if (setsCount <= 0)            return { cls: 'vol-zero',        label: 'Non travaillé', target, fill: '#1e293b', stroke: '#334155' };
+        if (setsCount > t.parfaitMax)  return { cls: 'vol-trop-gros',   label: 'Trop gros',     target, fill: '#020305', stroke: '#e4e4e7' };
+        if (setsCount >= t.parfaitMin) return { cls: 'vol-parfait',     label: 'Parfait',       target, fill: '#10B981', stroke: '#065f46' };
+        if (setsCount >= t.bien)       return { cls: 'vol-bien',        label: 'Bien',          target, fill: '#EAB308', stroke: '#854d0e' };
+        if (setsCount >= t.pasAssez)   return { cls: 'vol-pas-assez',   label: 'Pas assez',     target, fill: '#F97316', stroke: '#9a3412' };
+        return { cls: 'vol-insuffisant', label: 'Insuffisant', target, fill: '#EF4444', stroke: '#991b1b' };
+      }
+
+      function getAnatomyLevel(setsCount, muscleKey) {
+        const m = ANATOMY_MUSCLES[muscleKey] || DEFAULT_THRESHOLD;
+        const target = `${m.parfaitMin}–${m.parfaitMax}`;
+        if (setsCount <= 0)            return { cls: 'vol-zero',        label: 'Non travaillé', target, fill: '#1e293b', stroke: '#334155' };
+        if (setsCount > m.parfaitMax)  return { cls: 'vol-trop-gros',   label: 'Trop gros',     target, fill: '#020305', stroke: '#e4e4e7' };
+        if (setsCount >= m.parfaitMin) return { cls: 'vol-parfait',     label: 'Parfait',       target, fill: '#10B981', stroke: '#065f46' };
+        if (setsCount >= m.bien)       return { cls: 'vol-bien',        label: 'Bien',          target, fill: '#EAB308', stroke: '#854d0e' };
+        if (setsCount >= m.pasAssez)   return { cls: 'vol-pas-assez',   label: 'Pas assez',     target, fill: '#F97316', stroke: '#9a3412' };
+        return { cls: 'vol-insuffisant', label: 'Insuffisant', target, fill: '#EF4444', stroke: '#991b1b' };
+      }
+
+      function getAnatomyProfileForExercise(exId, cfg) {
+        if (DEFAULT_ANATOMY_MAP[exId]) return DEFAULT_ANATOMY_MAP[exId];
+        if (cfg && cfg.anatomy && typeof cfg.anatomy === 'object') return cfg.anatomy;
+        // Fallback pour exercices perso plus anciens
+        const grp = (cfg && cfg.group) || '';
+        if (grp === 'Pecs') return { pecs: 1, delt_ant: 0.5, tri_lat: 0.5, tri_med: 0.5 };
+        if (grp === 'Dos') return { lats: 1, traps: 0.5, biceps: 0.25 };
+        if (grp === 'Épaules') return { delt_lat: 1 };
+        if (grp === 'Triceps') return { tri_lat: 1, tri_med: 1, tri_long: 0.75 };
+        if (grp === 'Biceps') return { biceps: 1, forearms: 0.5 };
+        if (grp === 'Abdos') return { abs: 1 };
+        if (grp === 'Jambes') return { quads: 1, hamstrings: 0.5 };
+        return {};
       }
 
       function escapeHTML(str) {
@@ -2025,7 +2165,6 @@
                 canToggleUnilateral: DEFAULT_EXERCISES[id].canToggleUnilateral
               };
             } else if (!['laterals', 'panatta', 'lowrow'].includes(id)) {
-              // Conserver les exercices personnalisés
               mergedExercises[id] = {
                 id,
                 name: parsed.settings.exercises[id].name || id,
@@ -2037,6 +2176,7 @@
                 unilateral: Boolean(parsed.settings.exercises[id].unilateral),
                 canToggleUnilateral: true,
                 indirect: parsed.settings.exercises[id].indirect || null,
+                anatomy: parsed.settings.exercises[id].anatomy || null,
                 isCustom: true
               };
             }
@@ -2107,16 +2247,17 @@
       }
 
       let state = loadAllState();
-      let sessionSubTab = 'workout'; // 'workout' | 'builder'
+      let sessionSubTab = 'workout';
       let historyFilter = 'ALL';
-      let progressSubTab = 'charts';
+      let progressSubTab = 'charts'; // 'charts' | 'weekly' | 'body'
       let progressMetric = 'weight';
+      let selectedBodyWeek = null;
+      let selectedBodyMuscle = 'tri_long';
       let confirmCallback = null;
       let cloudPushTimer = null;
 
-      // État temporaire du constructeur de séance
       let builderEditingId = null;
-      let builderItems = []; // [{ exId, sets, minReps, maxReps, machine }]
+      let builderItems = [];
 
       function setSyncStatus(mode, text) {
         const dot = document.getElementById('sync-dot');
@@ -2476,7 +2617,6 @@
 
       // ---- Constructeur de séance ----
       function renderBuilderTab() {
-        // Remplir le menu des exercices existants
         const sel = document.getElementById('builder-existing-select');
         sel.innerHTML = '';
         getAllExerciseIds().forEach((id) => {
@@ -2546,7 +2686,6 @@
           });
         }
 
-        // Liste des séances personnalisées déjà enregistrées
         const tplListEl = document.getElementById('builder-templates-list');
         if (!state.customTemplates || state.customTemplates.length === 0) {
           tplListEl.innerHTML = `<div style="font-size:12.5px; color:var(--text-dim); text-align:center; padding:12px;">Aucune séance personnalisée pour l'instant.</div>`;
@@ -2621,14 +2760,36 @@
           showToast('Indique le nom du nouvel exercice', true);
           return;
         }
-        const group = document.getElementById('new-ex-group').value;
+        const muscleKey = document.getElementById('new-ex-muscle').value;
         const indVal = document.getElementById('new-ex-indirect').value;
         const unilateral = document.getElementById('new-ex-unilat').checked;
 
+        const group = (ANATOMY_MUSCLES[muscleKey] && ANATOMY_MUSCLES[muscleKey].group) || 'Autre';
+        const anatomy = {};
         let indirect = null;
-        if (indVal !== 'none') {
-          const [secGroup, factor] = indVal.split(':');
-          indirect = { [secGroup]: parseFloat(factor) };
+
+        if (muscleKey === 'tri_long') {
+          anatomy.tri_long = 1;
+          anatomy.tri_lat = 0.75;
+          anatomy.tri_med = 0.75;
+        } else if (muscleKey === 'tri_lat') {
+          anatomy.tri_lat = 1;
+          anatomy.tri_med = 1;
+          anatomy.tri_long = 0.5;
+        } else {
+          anatomy[muscleKey] = 1;
+        }
+
+        if (indVal === 'push') {
+          indirect = { Triceps: 0.5 };
+          anatomy.tri_lat = Math.max(anatomy.tri_lat || 0, 0.5);
+          anatomy.tri_med = Math.max(anatomy.tri_med || 0, 0.5);
+          anatomy.tri_long = Math.max(anatomy.tri_long || 0, 0.25);
+          anatomy.delt_ant = Math.max(anatomy.delt_ant || 0, 0.5);
+        } else if (indVal === 'pull') {
+          indirect = { Biceps: 0.25 };
+          anatomy.biceps = Math.max(anatomy.biceps || 0, 0.25);
+          anatomy.forearms = Math.max(anatomy.forearms || 0, 0.25);
         }
 
         const newId = `custom_${Date.now()}`;
@@ -2643,6 +2804,7 @@
           unilateral,
           canToggleUnilateral: true,
           indirect,
+          anatomy,
           isCustom: true
         };
 
@@ -2704,7 +2866,6 @@
           return;
         }
 
-        // Sauvegarder les réglages machine saisis (si renseignés)
         const cleanItems = builderItems.map((it) => {
           if (it.machine && it.machine.trim()) {
             state.machineSettings[it.exId] = it.machine.trim();
@@ -2728,7 +2889,6 @@
           state.customTemplates.push({ id: savedId, name, subtitle, items: cleanItems });
         }
 
-        // Mettre à jour ou créer le brouillon de cette séance
         state.drafts[savedId] = buildEmptyDraft(savedId, state.settings.exercises, state.customTemplates);
         state.activeType = savedId;
         sessionSubTab = 'workout';
@@ -3263,7 +3423,7 @@
       });
 
       // =======================================================================
-      // 8. ONGLET PROGRESSION (COURBES + VOLUME HEBDO PAR MUSCLE + FRACTIONNEL)
+      // 8. ONGLET PROGRESSION (COURBES + VOLUME HEBDO + CORPS ANATOMIQUE)
       // =======================================================================
       function populateProgressSelect() {
         const sel = document.getElementById('progress-ex-select');
@@ -3293,12 +3453,7 @@
           if (!monday) return;
 
           if (!weeksMap.has(monday)) {
-            weeksMap.set(monday, {
-              monday,
-              sessionsCount: 0,
-              totalSets: 0,
-              groups: {}
-            });
+            weeksMap.set(monday, { monday, sessionsCount: 0, totalSets: 0, groups: {} });
           }
 
           const wk = weeksMap.get(monday);
@@ -3333,7 +3488,6 @@
         });
 
         const sortedWeeks = Array.from(weeksMap.values()).sort((a, b) => b.monday.localeCompare(a.monday));
-
         if (sortedWeeks.length === 0) {
           container.innerHTML = `<div class="card" style="text-align:center; color:var(--text-dim); padding:32px;">Aucune donnée hebdomadaire disponible.</div>`;
           return;
@@ -3406,15 +3560,259 @@
         });
       }
 
+      // ---- Sous-onglet 3C : Corps anatomique (Heatmap 19 muscles dont 3 chefs triceps) ----
+      function computeAnatomyForWeek(mondayISO) {
+        const totals = {};
+        Object.keys(ANATOMY_MUSCLES).forEach((k) => {
+          totals[k] = { direct: 0, indirect: 0 };
+        });
+
+        state.sessions.forEach((sess) => {
+          if (getMondayISO(sess.date) !== mondayISO) return;
+          Object.keys(sess.exercises || {}).forEach((exId) => {
+            const sets = sess.exercises[exId];
+            if (!Array.isArray(sets)) return;
+            const validSets = sets.filter((st) =>
+              st && (st.weight !== '' || st.reps !== '' || st.repsL !== '' || st.repsR !== '' || st.done)
+            ).length;
+            if (validSets <= 0) return;
+
+            const cfg = state.settings.exercises[exId] || DEFAULT_EXERCISES[exId];
+            const profile = getAnatomyProfileForExercise(exId, cfg);
+            Object.keys(profile).forEach((mKey) => {
+              if (!totals[mKey]) return;
+              const factor = profile[mKey];
+              if (factor >= 1) totals[mKey].direct += validSets * factor;
+              else totals[mKey].indirect += validSets * factor;
+            });
+          });
+        });
+
+        return totals;
+      }
+
+      function renderBodyHeatmapSubTab() {
+        const container = document.getElementById('progress-sub-body');
+
+        const weekSet = new Set();
+        state.sessions.forEach((s) => {
+          const m = getMondayISO(s.date);
+          if (m) weekSet.add(m);
+        });
+        const weeks = Array.from(weekSet).sort((a, b) => b.localeCompare(a));
+        if (weeks.length === 0) weeks.push(getMondayISO(getTodayISO()));
+
+        if (!selectedBodyWeek || !weeks.includes(selectedBodyWeek)) {
+          selectedBodyWeek = weeks[0];
+        }
+
+        const totals = computeAnatomyForWeek(selectedBodyWeek);
+
+        const mAttr = (key) => {
+          const t = totals[key] || { direct: 0, indirect: 0 };
+          const lvl = getAnatomyLevel(t.direct + t.indirect, key);
+          const selCls = selectedBodyMuscle === key ? ' selected' : '';
+          return `class="muscle-zone${selCls}" data-muscle="${key}" fill="${lvl.fill}" stroke="${lvl.stroke}" stroke-width="1.2"`;
+        };
+
+        const frontSVG = `
+          <svg viewBox="0 0 200 380" class="body-svg" role="img" aria-label="Vue antérieure">
+            <!-- Silhouette tête / cou / mains / pieds -->
+            <ellipse cx="100" cy="28" rx="15" ry="18" fill="#162032" stroke="#2a3954" stroke-width="1.2"/>
+            <rect x="92" y="45" width="16" height="14" rx="4" fill="#162032" stroke="#2a3954" stroke-width="1"/>
+            <ellipse cx="32" cy="186" rx="7" ry="12" fill="#162032" stroke="#2a3954" stroke-width="1"/>
+            <ellipse cx="168" cy="186" rx="7" ry="12" fill="#162032" stroke="#2a3954" stroke-width="1"/>
+            <ellipse cx="78" cy="364" rx="10" ry="7" fill="#162032" stroke="#2a3954" stroke-width="1"/>
+            <ellipse cx="122" cy="364" rx="10" ry="7" fill="#162032" stroke="#2a3954" stroke-width="1"/>
+
+            <!-- Trapèzes (haut) -->
+            <path d="M92,56 L68,66 L74,72 L92,68 Z" ${mAttr('traps')}/>
+            <path d="M108,56 L132,66 L126,72 L108,68 Z" ${mAttr('traps')}/>
+
+            <!-- Deltoïdes latéraux (bord externe) -->
+            <path d="M52,70 Q44,82 47,97 L57,94 Q56,82 62,72 Z" ${mAttr('delt_lat')}/>
+            <path d="M148,70 Q156,82 153,97 L143,94 Q144,82 138,72 Z" ${mAttr('delt_lat')}/>
+
+            <!-- Deltoïdes antérieurs -->
+            <path d="M62,72 Q56,82 57,94 L71,94 L73,72 Z" ${mAttr('delt_ant')}/>
+            <path d="M138,72 Q144,82 143,94 L129,94 L127,72 Z" ${mAttr('delt_ant')}/>
+
+            <!-- Pectoraux -->
+            <path d="M73,72 L98,74 L98,108 Q80,110 71,96 Z" ${mAttr('pecs')}/>
+            <path d="M127,72 L102,74 L102,108 Q120,110 129,96 Z" ${mAttr('pecs')}/>
+
+            <!-- Biceps -->
+            <path d="M48,98 L64,98 L61,136 L44,134 Z" ${mAttr('biceps')}/>
+            <path d="M152,98 L136,98 L139,136 L156,134 Z" ${mAttr('biceps')}/>
+
+            <!-- Avant-bras -->
+            <path d="M44,136 L60,138 L46,174 L32,172 Z" ${mAttr('forearms')}/>
+            <path d="M156,136 L140,138 L154,174 L168,172 Z" ${mAttr('forearms')}/>
+
+            <!-- Abdominaux (Grand droit) -->
+            <rect x="85" y="112" width="30" height="62" rx="8" ${mAttr('abs')}/>
+
+            <!-- Obliques -->
+            <path d="M72,110 L83,112 L83,172 L73,168 Q69,138 72,110 Z" ${mAttr('obliques')}/>
+            <path d="M128,110 L117,112 L117,172 L127,168 Q131,138 128,110 Z" ${mAttr('obliques')}/>
+
+            <!-- Adducteurs -->
+            <path d="M87,184 L99,184 L97,244 L86,238 Z" ${mAttr('adductors')}/>
+            <path d="M113,184 L101,184 L103,244 L114,238 Z" ${mAttr('adductors')}/>
+
+            <!-- Quadriceps -->
+            <path d="M71,180 L87,184 L86,256 L68,256 Q64,218 71,180 Z" ${mAttr('quads')}/>
+            <path d="M129,180 L113,184 L114,256 L132,256 Q136,218 129,180 Z" ${mAttr('quads')}/>
+
+            <!-- Genoux -->
+            <ellipse cx="78" cy="264" rx="9" ry="7" fill="#162032" stroke="#2a3954" stroke-width="1"/>
+            <ellipse cx="122" cy="264" rx="9" ry="7" fill="#162032" stroke="#2a3954" stroke-width="1"/>
+
+            <!-- Mollets (vue de face) -->
+            <path d="M69,274 L87,274 L84,352 L73,352 Q66,312 69,274 Z" ${mAttr('calves')}/>
+            <path d="M131,274 L113,274 L116,352 L127,352 Q134,312 131,274 Z" ${mAttr('calves')}/>
+          </svg>
+        `;
+
+        const backSVG = `
+          <svg viewBox="0 0 200 380" class="body-svg" role="img" aria-label="Vue postérieure">
+            <!-- Silhouette tête / cou / mains / pieds -->
+            <ellipse cx="100" cy="28" rx="15" ry="18" fill="#162032" stroke="#2a3954" stroke-width="1.2"/>
+            <rect x="92" y="45" width="16" height="14" rx="4" fill="#162032" stroke="#2a3954" stroke-width="1"/>
+            <ellipse cx="32" cy="186" rx="7" ry="12" fill="#162032" stroke="#2a3954" stroke-width="1"/>
+            <ellipse cx="168" cy="186" rx="7" ry="12" fill="#162032" stroke="#2a3954" stroke-width="1"/>
+            <ellipse cx="78" cy="364" rx="10" ry="7" fill="#162032" stroke="#2a3954" stroke-width="1"/>
+            <ellipse cx="122" cy="364" rx="10" ry="7" fill="#162032" stroke="#2a3954" stroke-width="1"/>
+
+            <!-- Trapèzes / Rhomboïdes -->
+            <path d="M92,56 L108,56 L128,74 L114,114 L100,124 L86,114 L72,74 Z" ${mAttr('traps')}/>
+
+            <!-- Deltoïdes latéraux (bord externe) -->
+            <path d="M52,70 Q44,82 47,97 L56,94 Q55,82 61,72 Z" ${mAttr('delt_lat')}/>
+            <path d="M148,70 Q156,82 153,97 L144,94 Q145,82 139,72 Z" ${mAttr('delt_lat')}/>
+
+            <!-- Deltoïdes postérieurs -->
+            <path d="M61,72 Q55,82 56,94 L71,94 L72,74 Z" ${mAttr('delt_post')}/>
+            <path d="M139,72 Q145,82 144,94 L129,94 L128,74 Z" ${mAttr('delt_post')}/>
+
+            <!-- Grand dorsal (Lats) -->
+            <path d="M71,95 L86,114 L98,124 L98,144 L76,144 Q67,120 71,95 Z" ${mAttr('lats')}/>
+            <path d="M129,95 L114,114 L102,124 L102,144 L124,144 Q133,120 129,95 Z" ${mAttr('lats')}/>
+
+            <!-- TRICEPS : 3 CHEFS DISTINCTS (Latéral externe, Long interne, Médial bas) -->
+            <!-- Bras gauche (à gauche de l'image) -->
+            <path d="M47,98 L56,98 L54,124 L45,124 Z" ${mAttr('tri_lat')}/>
+            <path d="M56,98 L65,98 L63,124 L54,124 Z" ${mAttr('tri_long')}/>
+            <path d="M45,124 L63,124 L60,138 L44,136 Z" ${mAttr('tri_med')}/>
+            <!-- Bras droit (à droite de l'image) -->
+            <path d="M153,98 L144,98 L146,124 L155,124 Z" ${mAttr('tri_lat')}/>
+            <path d="M144,98 L135,98 L137,124 L146,124 Z" ${mAttr('tri_long')}/>
+            <path d="M155,124 L137,124 L140,138 L156,136 Z" ${mAttr('tri_med')}/>
+
+            <!-- Avant-bras -->
+            <path d="M44,138 L60,140 L46,174 L32,172 Z" ${mAttr('forearms')}/>
+            <path d="M156,138 L140,140 L154,174 L168,172 Z" ${mAttr('forearms')}/>
+
+            <!-- Lombaires -->
+            <rect x="82" y="144" width="36" height="30" rx="6" ${mAttr('lower_back')}/>
+
+            <!-- Fessiers -->
+            <path d="M72,174 L99,174 L99,212 Q80,214 70,198 Z" ${mAttr('glutes')}/>
+            <path d="M128,174 L101,174 L101,212 Q120,214 130,198 Z" ${mAttr('glutes')}/>
+
+            <!-- Ischio-jambiers -->
+            <path d="M70,204 L97,212 L94,264 L71,264 Q66,236 70,204 Z" ${mAttr('hamstrings')}/>
+            <path d="M130,204 L103,212 L106,264 L129,264 Q134,236 130,204 Z" ${mAttr('hamstrings')}/>
+
+            <!-- Mollets (Gastrocnémiens / Soléaire) -->
+            <path d="M70,270 L92,270 L86,352 L74,352 Q65,310 70,270 Z" ${mAttr('calves')}/>
+            <path d="M130,270 L108,270 L114,352 L126,352 Q135,310 130,270 Z" ${mAttr('calves')}/>
+          </svg>
+        `;
+
+        const selMeta = ANATOMY_MUSCLES[selectedBodyMuscle] || ANATOMY_MUSCLES.pecs;
+        const selTot = totals[selectedBodyMuscle] || { direct: 0, indirect: 0 };
+        const selEff = Math.round((selTot.direct + selTot.indirect) * 100) / 100;
+        const selLvl = getAnatomyLevel(selEff, selectedBodyMuscle);
+
+        const weekOptions = weeks.map((w) =>
+          `<option value="${w}" ${w === selectedBodyWeek ? 'selected' : ''}>${formatWeekRange(w)}</option>`
+        ).join('');
+
+        container.innerHTML = `
+          <div class="card stack">
+            <div>
+              <label for="body-week-select" class="field-label">Semaine analysée</label>
+              <select id="body-week-select" class="select-input">${weekOptions}</select>
+            </div>
+
+            <div class="vol-legend-bar">
+              <span class="vol-legend-chip vol-zero">0</span>
+              <span class="vol-legend-chip vol-insuffisant">Insuffisant</span>
+              <span class="vol-legend-chip vol-pas-assez">Pas assez</span>
+              <span class="vol-legend-chip vol-bien">Bien</span>
+              <span class="vol-legend-chip vol-parfait">Parfait</span>
+              <span class="vol-legend-chip vol-trop-gros">Trop gros</span>
+            </div>
+
+            <div class="body-views-grid">
+              <div class="body-view-box">
+                <div class="body-view-title">Face</div>
+                ${frontSVG}
+              </div>
+              <div class="body-view-box">
+                <div class="body-view-title">Dos (3 chefs Triceps)</div>
+                ${backSVG}
+              </div>
+            </div>
+
+            <div class="body-detail-box ${selLvl.cls}">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <strong style="font-size:15px; color:#fff;">${escapeHTML(selMeta.name)}</strong>
+                <span class="tabular" style="font-size:18px; font-weight:800;">${formatSetsNum(selEff)} sér.</span>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px; font-size:12px;">
+                <span style="font-weight:700; text-transform:uppercase;">${selLvl.label}</span>
+                <span class="tabular" style="opacity:0.85;">Cible : ${selLvl.target} sér.</span>
+              </div>
+              <div class="tabular" style="font-size:11.5px; color:rgba(244,244,245,0.78); margin-top:4px;">
+                Détail : ${formatSetsNum(selTot.direct)} directes + ${formatSetsNum(selTot.indirect)} indirectes
+              </div>
+            </div>
+
+            <div style="font-size:11.5px; color:var(--text-muted); text-align:center;">
+              Touche n'importe quel muscle sur les schémas pour voir son détail. Sur le dos, le triceps est divisé en <strong>Chef latéral</strong> (extérieur), <strong>Chef long</strong> (intérieur) et <strong>Chef médial</strong> (bas).
+            </div>
+          </div>
+        `;
+
+        document.getElementById('body-week-select').addEventListener('change', (e) => {
+          selectedBodyWeek = e.target.value;
+          renderBodyHeatmapSubTab();
+        });
+
+        container.querySelectorAll('.muscle-zone').forEach((el) => {
+          el.addEventListener('click', () => {
+            selectedBodyMuscle = el.dataset.muscle;
+            renderBodyHeatmapSubTab();
+          });
+        });
+      }
+
       function renderProgressTab() {
         document.querySelectorAll('[data-subtab]').forEach((b) => {
           b.classList.toggle('active', b.dataset.subtab === progressSubTab);
         });
         document.getElementById('progress-sub-charts').classList.toggle('hidden', progressSubTab !== 'charts');
         document.getElementById('progress-sub-weekly').classList.toggle('hidden', progressSubTab !== 'weekly');
+        document.getElementById('progress-sub-body').classList.toggle('hidden', progressSubTab !== 'body');
 
         if (progressSubTab === 'weekly') {
           renderWeeklyVolumeSubTab();
+          return;
+        }
+        if (progressSubTab === 'body') {
+          renderBodyHeatmapSubTab();
           return;
         }
 
