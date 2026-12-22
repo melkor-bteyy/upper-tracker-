@@ -11,7 +11,7 @@
   <title>Upper &amp; Core/Legs Tracker A/B</title>
   <style>
     /* =========================================================================
-       DESIGN TOKENS & BASE (Mode sombre, 100% hors ligne, optimisé Safari iOS)
+       DESIGN TOKENS & BASE (Mode sombre, Cloud Firebase + secours hors ligne)
        ========================================================================= */
     :root {
       --bg-app: #0B0F17;
@@ -145,7 +145,22 @@
       font-size: 11px;
       color: var(--text-muted);
       margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .sync-dot.synced { background: var(--emerald); }
+    .sync-dot.syncing { background: var(--amber); }
+    .sync-dot.offline { background: var(--rose); }
 
     .btn-rest-header {
       display: flex;
@@ -304,7 +319,6 @@
       margin-bottom: 5px;
     }
 
-    /* 16px minimum sur tous les champs pour éviter le zoom automatique Safari iOS */
     .date-input, .select-input, .textarea-input, .machine-input {
       width: 100%;
       background: var(--bg-input);
@@ -444,7 +458,6 @@
       transform: scale(0.95);
     }
 
-    /* Espace Réglages machine (Ambre) */
     .machine-settings-box {
       background: rgba(245, 158, 11, 0.06);
       border: 1px solid var(--amber-border);
@@ -1044,7 +1057,10 @@
         </div>
         <div>
           <h1 class="brand-title">Tracker A/B</h1>
-          <div class="brand-sub">Upper &amp; Core/Legs · Hors ligne</div>
+          <div class="brand-sub">
+            <span id="sync-dot" class="sync-dot"></span>
+            <span id="sync-status-text">Connexion Cloud...</span>
+          </div>
         </div>
       </div>
 
@@ -1227,7 +1243,7 @@
             <strong style="font-size:14px; color:#fbbf24;">Réglages machine (synchronisés)</strong>
           </div>
           <div style="font-size:12px; color:var(--text-muted);">
-            Toute modification ici ou dans une séance s'applique automatiquement à toutes tes futures séances.
+            Toute modification ici ou dans une séance s'applique automatiquement à toutes tes futures séances et sur tous tes appareils.
           </div>
           <div id="machine-settings-central-list" class="stack" style="gap:8px;"></div>
         </div>
@@ -1317,15 +1333,16 @@
     </div>
   </div>
 
-  <!-- ==================== JAVASCRIPT PUR ==================== -->
+  <!-- ==================== JAVASCRIPT PUR + SYNC FIREBASE ==================== -->
   <script>
     (function () {
       'use strict';
 
       // =======================================================================
-      // 1. PROGRAMME EXACT & CLÉ LOCALSTORAGE
+      // 1. PROGRAMME EXACT, CLÉ LOCALSTORAGE & URL FIREBASE
       // =======================================================================
       const STORAGE_KEY = 'upper_ab_tracker_v2';
+      const FIREBASE_DB_URL = 'https://applimuscle-default-rtdb.europe-west1.firebasedatabase.app/tracker_v2.json';
 
       const DEFAULT_EXERCISES = {
         bench: {
@@ -1536,111 +1553,18 @@
       }
 
       // =======================================================================
-      // 3. CHARGEMENT & COMPATIBILITÉ ASCENDANTE LOCALSTORAGE
+      // 3. NORMALISATION, LOCALSTORAGE & SYNCHRONISATION FIREBASE
       // =======================================================================
-      function loadAllState() {
+      function normalizeState(parsed) {
         const defaultSettings = {
           autoStartTimer: false,
           autoStartSeconds: 120,
           exercises: JSON.parse(JSON.stringify(DEFAULT_EXERCISES))
         };
 
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
-            return {
-              activeType: 'A',
-              settings: defaultSettings,
-              machineSettings: {},
-              sessions: [],
-              drafts: {
-                A: buildEmptyDraft('A', defaultSettings.exercises),
-                B: buildEmptyDraft('B', defaultSettings.exercises)
-              }
-            };
-          }
-
-          const parsed = JSON.parse(raw);
-
-          // Fusion des réglages d'exercices (préserve les anciens + ajoute abdos_poulie, leg_ext, leg_curl)
-          const mergedExercises = JSON.parse(JSON.stringify(DEFAULT_EXERCISES));
-          if (parsed.settings && parsed.settings.exercises) {
-            ALL_EXERCISE_IDS.forEach((id) => {
-              if (parsed.settings.exercises[id]) {
-                mergedExercises[id] = {
-                  ...mergedExercises[id],
-                  ...parsed.settings.exercises[id],
-                  canToggleUnilateral: DEFAULT_EXERCISES[id].canToggleUnilateral
-                };
-              }
-            });
-            // Compatibilité si anciens IDs existaient (laterals -> lat_raises, panatta -> panatta_lat, lowrow -> low_row)
-            if (parsed.settings.exercises.laterals && !parsed.settings.exercises.lat_raises) {
-              mergedExercises.lat_raises = { ...mergedExercises.lat_raises, ...parsed.settings.exercises.laterals, id: 'lat_raises' };
-            }
-            if (parsed.settings.exercises.panatta && !parsed.settings.exercises.panatta_lat) {
-              mergedExercises.panatta_lat = { ...mergedExercises.panatta_lat, ...parsed.settings.exercises.panatta, id: 'panatta_lat' };
-            }
-            if (parsed.settings.exercises.lowrow && !parsed.settings.exercises.low_row) {
-              mergedExercises.low_row = { ...mergedExercises.low_row, ...parsed.settings.exercises.lowrow, id: 'low_row' };
-            }
-          }
-
-          const settings = {
-            autoStartTimer: Boolean(parsed.settings && parsed.settings.autoStartTimer),
-            autoStartSeconds: (parsed.settings && parsed.settings.autoStartSeconds) || 120,
-            exercises: mergedExercises
-          };
-
-          // Réglages machine globaux
-          const machineSettings = (parsed.machineSettings && typeof parsed.machineSettings === 'object')
-            ? { ...parsed.machineSettings }
-            : {};
-          if (machineSettings.laterals && !machineSettings.lat_raises) machineSettings.lat_raises = machineSettings.laterals;
-          if (machineSettings.panatta && !machineSettings.panatta_lat) machineSettings.panatta_lat = machineSettings.panatta;
-          if (machineSettings.lowrow && !machineSettings.low_row) machineSettings.low_row = machineSettings.lowrow;
-
-          const sessions = sortSessions(Array.isArray(parsed.sessions) ? parsed.sessions : []);
-          const suggested = sessions.length > 0 && sessions[0].type === 'A' ? 'B' : 'A';
-
-          // Brouillons séparés A et B (avec compatibilité si ancien `parsed.draft` unique existait)
-          const drafts = {
-            A: buildEmptyDraft('A', settings.exercises),
-            B: buildEmptyDraft('B', settings.exercises)
-          };
-
-          if (parsed.drafts) {
-            ['A', 'B'].forEach((t) => {
-              if (parsed.drafts[t] && parsed.drafts[t].exercises) {
-                drafts[t].date = parsed.drafts[t].date || getTodayISO();
-                drafts[t].notes = parsed.drafts[t].notes || '';
-                getActiveExerciseIds(t).forEach((id) => {
-                  if (Array.isArray(parsed.drafts[t].exercises[id]) && parsed.drafts[t].exercises[id].length > 0) {
-                    drafts[t].exercises[id] = parsed.drafts[t].exercises[id];
-                  }
-                });
-              }
-            });
-          } else if (parsed.draft && parsed.draft.exercises) {
-            const t = parsed.draft.type === 'B' ? 'B' : 'A';
-            drafts[t].date = parsed.draft.date || getTodayISO();
-            drafts[t].notes = parsed.draft.notes || '';
-            getActiveExerciseIds(t).forEach((id) => {
-              if (Array.isArray(parsed.draft.exercises[id]) && parsed.draft.exercises[id].length > 0) {
-                drafts[t].exercises[id] = parsed.draft.exercises[id];
-              }
-            });
-          }
-
+        if (!parsed || typeof parsed !== 'object') {
           return {
-            activeType: parsed.activeType === 'B' ? 'B' : (parsed.activeType === 'A' ? 'A' : suggested),
-            settings,
-            machineSettings,
-            sessions,
-            drafts
-          };
-        } catch (e) {
-          return {
+            updatedAt: 0,
             activeType: 'A',
             settings: defaultSettings,
             machineSettings: {},
@@ -1651,19 +1575,167 @@
             }
           };
         }
+
+        const mergedExercises = JSON.parse(JSON.stringify(DEFAULT_EXERCISES));
+        if (parsed.settings && parsed.settings.exercises) {
+          ALL_EXERCISE_IDS.forEach((id) => {
+            if (parsed.settings.exercises[id]) {
+              mergedExercises[id] = {
+                ...mergedExercises[id],
+                ...parsed.settings.exercises[id],
+                canToggleUnilateral: DEFAULT_EXERCISES[id].canToggleUnilateral
+              };
+            }
+          });
+          if (parsed.settings.exercises.laterals && !parsed.settings.exercises.lat_raises) {
+            mergedExercises.lat_raises = { ...mergedExercises.lat_raises, ...parsed.settings.exercises.laterals, id: 'lat_raises' };
+          }
+          if (parsed.settings.exercises.panatta && !parsed.settings.exercises.panatta_lat) {
+            mergedExercises.panatta_lat = { ...mergedExercises.panatta_lat, ...parsed.settings.exercises.panatta, id: 'panatta_lat' };
+          }
+          if (parsed.settings.exercises.lowrow && !parsed.settings.exercises.low_row) {
+            mergedExercises.low_row = { ...mergedExercises.low_row, ...parsed.settings.exercises.lowrow, id: 'low_row' };
+          }
+        }
+
+        const settings = {
+          autoStartTimer: Boolean(parsed.settings && parsed.settings.autoStartTimer),
+          autoStartSeconds: (parsed.settings && parsed.settings.autoStartSeconds) || 120,
+          exercises: mergedExercises
+        };
+
+        const machineSettings = (parsed.machineSettings && typeof parsed.machineSettings === 'object')
+          ? { ...parsed.machineSettings }
+          : {};
+        if (machineSettings.laterals && !machineSettings.lat_raises) machineSettings.lat_raises = machineSettings.laterals;
+        if (machineSettings.panatta && !machineSettings.panatta_lat) machineSettings.panatta_lat = machineSettings.panatta;
+        if (machineSettings.lowrow && !machineSettings.low_row) machineSettings.low_row = machineSettings.lowrow;
+
+        const sessions = sortSessions(Array.isArray(parsed.sessions) ? parsed.sessions : []);
+        const suggested = sessions.length > 0 && sessions[0].type === 'A' ? 'B' : 'A';
+
+        const drafts = {
+          A: buildEmptyDraft('A', settings.exercises),
+          B: buildEmptyDraft('B', settings.exercises)
+        };
+
+        if (parsed.drafts) {
+          ['A', 'B'].forEach((t) => {
+            if (parsed.drafts[t] && parsed.drafts[t].exercises) {
+              drafts[t].date = parsed.drafts[t].date || getTodayISO();
+              drafts[t].notes = parsed.drafts[t].notes || '';
+              getActiveExerciseIds(t).forEach((id) => {
+                if (Array.isArray(parsed.drafts[t].exercises[id]) && parsed.drafts[t].exercises[id].length > 0) {
+                  drafts[t].exercises[id] = parsed.drafts[t].exercises[id];
+                }
+              });
+            }
+          });
+        } else if (parsed.draft && parsed.draft.exercises) {
+          const t = parsed.draft.type === 'B' ? 'B' : 'A';
+          drafts[t].date = parsed.draft.date || getTodayISO();
+          drafts[t].notes = parsed.draft.notes || '';
+          getActiveExerciseIds(t).forEach((id) => {
+            if (Array.isArray(parsed.draft.exercises[id]) && parsed.draft.exercises[id].length > 0) {
+              drafts[t].exercises[id] = parsed.draft.exercises[id];
+            }
+          });
+        }
+
+        return {
+          updatedAt: Number(parsed.updatedAt) || 0,
+          activeType: parsed.activeType === 'B' ? 'B' : (parsed.activeType === 'A' ? 'A' : suggested),
+          settings,
+          machineSettings,
+          sessions,
+          drafts
+        };
+      }
+
+      function loadAllState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return normalizeState(raw ? JSON.parse(raw) : null);
+        } catch (e) {
+          return normalizeState(null);
+        }
       }
 
       let state = loadAllState();
       let historyFilter = 'ALL';
-      let progressMetric = 'weight'; // 'weight' | 'e1rm' | 'volume'
+      let progressMetric = 'weight';
       let confirmCallback = null;
+      let cloudPushTimer = null;
 
-      function persistState() {
+      function setSyncStatus(mode, text) {
+        const dot = document.getElementById('sync-dot');
+        const txt = document.getElementById('sync-status-text');
+        if (dot) dot.className = `sync-dot ${mode}`;
+        if (txt) txt.textContent = text;
+      }
+
+      async function pushStateToCloud() {
+        try {
+          setSyncStatus('syncing', 'Synchronisation...');
+          const res = await fetch(FIREBASE_DB_URL, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          setSyncStatus('synced', 'Cloud · Synchronisé');
+        } catch (e) {
+          setSyncStatus('offline', 'Hors ligne (local)');
+        }
+      }
+
+      async function syncFromCloud() {
+        try {
+          setSyncStatus('syncing', 'Synchronisation...');
+          const res = await fetch(FIREBASE_DB_URL, { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const cloudData = await res.json();
+
+          if (cloudData && typeof cloudData === 'object') {
+            const cloudTime = Number(cloudData.updatedAt) || 0;
+            const localTime = Number(state.updatedAt) || 0;
+
+            if (cloudTime > localTime || (localTime === 0 && Array.isArray(cloudData.sessions) && cloudData.sessions.length > 0)) {
+              state = normalizeState(cloudData);
+              try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              } catch (err) {}
+              renderAll();
+            } else if (localTime > cloudTime) {
+              await pushStateToCloud();
+              return;
+            }
+          } else if (state.updatedAt > 0 || state.sessions.length > 0) {
+            await pushStateToCloud();
+            return;
+          }
+
+          setSyncStatus('synced', 'Cloud · Synchronisé');
+        } catch (e) {
+          setSyncStatus('offline', 'Hors ligne (local)');
+        }
+      }
+
+      function persistState(immediateCloud = false) {
         try {
           state.sessions = sortSessions(state.sessions);
+          state.updatedAt = Date.now();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
           showToast('Erreur de sauvegarde locale', true);
+        }
+
+        clearTimeout(cloudPushTimer);
+        if (immediateCloud) {
+          pushStateToCloud();
+        } else {
+          setSyncStatus('syncing', 'Envoi Cloud...');
+          cloudPushTimer = setTimeout(pushStateToCloud, 600);
         }
       }
 
@@ -2049,7 +2121,7 @@
       document.getElementById('clear-draft-btn').addEventListener('click', () => {
         openConfirm('Vider le brouillon ?', `Toutes les cases saisies pour cette Séance ${state.activeType} seront effacées.`, () => {
           state.drafts[state.activeType] = buildEmptyDraft(state.activeType, state.settings.exercises);
-          persistState();
+          persistState(true);
           renderSessionTab();
           showToast('Brouillon vidé');
         });
@@ -2091,10 +2163,9 @@
         };
 
         state.sessions.unshift(record);
-        // Vider le brouillon enregistré et basculer sur la séance suivante
         state.drafts[type] = buildEmptyDraft(type, state.settings.exercises);
         state.activeType = type === 'A' ? 'B' : 'A';
-        persistState();
+        persistState(true);
         renderAll();
         showToast(`Séance ${type} enregistrée !`);
       });
@@ -2218,7 +2289,6 @@
         listEl.innerHTML = '';
         filtered.forEach((sess) => {
           const ids = getActiveExerciseIds(sess.type);
-          // Inclure aussi d'éventuels anciens IDs présents dans la séance
           const sessionExIds = [...new Set([...ids, ...Object.keys(sess.exercises || {})])];
           let totalSets = 0;
           let bodyHTML = '<div class="history-body">';
@@ -2292,7 +2362,7 @@
         const id = btn.dataset.hdel;
         openConfirm('Supprimer cette séance ?', 'Cette action est définitive.', () => {
           state.sessions = state.sessions.filter((s) => s.id !== id);
-          persistState();
+          persistState(true);
           renderAll();
           showToast('Séance supprimée');
         });
@@ -2379,7 +2449,7 @@
               if (s.id && s.type && s.date) byId.set(s.id, s);
             });
             state.sessions = Array.from(byId.values());
-            persistState();
+            persistState(true);
             renderAll();
             showToast(`${data.sessions.length} séance(s) importée(s)`);
           } catch (err) {
@@ -2537,7 +2607,6 @@
         document.getElementById('setting-autostart-timer').checked = Boolean(state.settings.autoStartTimer);
         document.getElementById('setting-autostart-sec').value = String(state.settings.autoStartSeconds || 120);
 
-        // Réglages machine centralisés
         const centralList = document.getElementById('machine-settings-central-list');
         centralList.innerHTML = '';
         ALL_EXERCISE_IDS.forEach((id) => {
@@ -2552,7 +2621,6 @@
           centralList.appendChild(div);
         });
 
-        // Objectifs par exercice
         const container = document.getElementById('settings-list');
         container.innerHTML = '';
         ALL_EXERCISE_IDS.forEach((id) => {
@@ -2613,7 +2681,6 @@
           state.settings.exercises[chk.dataset.setId][chk.dataset.setKey] = chk.checked;
         });
 
-        // Ajuster les séries des brouillons A et B
         ['A', 'B'].forEach((t) => {
           getActiveExerciseIds(t).forEach((id) => {
             const target = state.settings.exercises[id].sets;
@@ -2624,7 +2691,7 @@
           });
         });
 
-        persistState();
+        persistState(true);
         renderAll();
         showToast('Réglages enregistrés');
       });
@@ -2638,14 +2705,14 @@
           };
           state.drafts.A = buildEmptyDraft('A', state.settings.exercises);
           state.drafts.B = buildEmptyDraft('B', state.settings.exercises);
-          persistState();
+          persistState(true);
           renderAll();
           showToast('Objectifs réinitialisés');
         });
       });
 
       // =======================================================================
-      // 10. NAVIGATION & INITIALISATION
+      // 10. NAVIGATION, ÉVÉNEMENTS RÉSEAU & INITIALISATION
       // =======================================================================
       function switchTab(tabName) {
         ['session', 'history', 'progress', 'settings'].forEach((t) => {
@@ -2672,8 +2739,15 @@
         }
       }
 
+      // Resynchroniser quand on revient sur l'onglet ou que le réseau revient
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') syncFromCloud();
+      });
+      window.addEventListener('online', syncFromCloud);
+
       updateTimerUI();
       renderAll();
+      syncFromCloud();
     })();
   </script>
 </body>
