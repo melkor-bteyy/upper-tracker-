@@ -851,7 +851,7 @@
     }
 
     /* =========================================================================
-       PROGRESSION (SOUS-ONGLETS + SVG CHART + VOLUME HEBDO)
+       PROGRESSION (SOUS-ONGLETS + SVG CHART + VOLUME HEBDO COLORÉ)
        ========================================================================= */
     .subtab-switch {
       display: grid;
@@ -969,6 +969,24 @@
       margin-right: 5px;
     }
 
+    /* Légende Volume Hebdo */
+    .vol-legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .vol-legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+
     .week-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -1011,20 +1029,66 @@
     }
 
     .week-group-pill {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 9px 10px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+    }
+
+    .week-group-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
     }
 
-    .week-group-count {
-      font-size: 15px;
+    .week-group-name {
+      font-size: 12.5px;
       font-weight: 800;
       color: #fff;
+    }
+
+    .week-group-count {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .week-group-status {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* 5 niveaux de couleur Volume / semaine */
+    .vol-insuffisant {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+    }
+    .vol-pas-assez {
+      background: rgba(249, 115, 22, 0.16);
+      border-color: rgba(249, 115, 22, 0.55);
+      color: #fdba74;
+    }
+    .vol-bien {
+      background: rgba(234, 179, 8, 0.15);
+      border-color: rgba(234, 179, 8, 0.52);
+      color: #fde047;
+    }
+    .vol-parfait {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+    .vol-trop-gros {
+      background: #020305;
+      border-color: #71717a;
+      color: #e4e4e7;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
     }
 
     /* =========================================================================
@@ -1607,6 +1671,14 @@
         return `Semaine du ${sStr} au ${eStr}`;
       }
 
+      function getVolumeLevel(setsCount) {
+        if (setsCount >= 15) return { cls: 'vol-trop-gros', label: 'Trop gros' };
+        if (setsCount >= 8)  return { cls: 'vol-parfait',   label: 'Parfait' };
+        if (setsCount >= 6)  return { cls: 'vol-bien',      label: 'Bien' };
+        if (setsCount >= 4)  return { cls: 'vol-pas-assez', label: 'Pas assez' };
+        return { cls: 'vol-insuffisant', label: 'Insuffisant' };
+      }
+
       function escapeHTML(str) {
         return String(str)
           .replace(/&/g, '&amp;')
@@ -1780,7 +1852,7 @@
 
       let state = loadAllState();
       let historyFilter = 'ALL';
-      let progressSubTab = 'charts'; // 'charts' | 'weekly'
+      let progressSubTab = 'charts';
       let progressMetric = 'weight';
       let confirmCallback = null;
       let cloudPushTimer = null;
@@ -2579,7 +2651,7 @@
       });
 
       // =======================================================================
-      // 8. ONGLET PROGRESSION (COURBES + VOLUME HEBDO PAR GROUPE)
+      // 8. ONGLET PROGRESSION (COURBES + VOLUME HEBDO COLORÉ)
       // =======================================================================
       function populateProgressSelect() {
         const sel = document.getElementById('progress-ex-select');
@@ -2646,17 +2718,35 @@
 
         container.innerHTML = '';
 
+        // Légende des 5 couleurs
+        const legendCard = document.createElement('div');
+        legendCard.className = 'card';
+        legendCard.innerHTML = `
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Barème hebdomadaire par groupe</div>
+          <div class="vol-legend-bar tabular">
+            <span class="vol-legend-chip vol-insuffisant">1–3 · Insuffisant</span>
+            <span class="vol-legend-chip vol-pas-assez">4–5 · Pas assez</span>
+            <span class="vol-legend-chip vol-bien">6–7 · Bien</span>
+            <span class="vol-legend-chip vol-parfait">8–14 · Parfait</span>
+            <span class="vol-legend-chip vol-trop-gros">15+ · Trop gros</span>
+          </div>
+        `;
+        container.appendChild(legendCard);
+
         sortedWeeks.forEach((wk) => {
           const extraGroups = Object.keys(wk.groups).filter((g) => !GROUP_ORDER.includes(g));
           const orderedGroups = [...GROUP_ORDER, ...extraGroups].filter((g) => (wk.groups[g] || 0) > 0);
 
           const pillsHTML = orderedGroups.map((grp) => {
             const count = wk.groups[grp];
-            const badgeClass = getGroupBadgeClass(grp);
+            const lvl = getVolumeLevel(count);
             return `
-              <div class="week-group-pill">
-                <span class="badge ${badgeClass}">${grp}</span>
-                <span class="week-group-count tabular">${count} <span style="font-size:11px; font-weight:600; color:var(--text-dim);">sér.</span></span>
+              <div class="week-group-pill ${lvl.cls}">
+                <div class="week-group-top">
+                  <span class="week-group-name">${grp}</span>
+                  <span class="week-group-count tabular">${count}</span>
+                </div>
+                <div class="week-group-status">${lvl.label}</div>
               </div>
             `;
           }).join('');
@@ -2669,7 +2759,7 @@
                 <div class="week-title tabular">${formatWeekRange(wk.monday)}</div>
                 <div class="week-meta tabular">${wk.sessionsCount} séance${wk.sessionsCount > 1 ? 's' : ''}</div>
               </div>
-              <span class="badge badge-emerald tabular" style="padding:5px 10px; font-size:12px;">${wk.totalSets} séries</span>
+              <span class="badge badge-neutral tabular" style="padding:5px 10px; font-size:12px;">${wk.totalSets} séries</span>
             </div>
             <div class="week-groups-grid">
               ${pillsHTML || '<div style="font-size:12px; color:var(--text-dim);">Aucune série validée</div>'}
