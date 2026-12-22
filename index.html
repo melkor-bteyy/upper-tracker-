@@ -851,7 +851,7 @@
     }
 
     /* =========================================================================
-       PROGRESSION (SOUS-ONGLETS + SVG CHART + VOLUME HEBDO COLORÉ)
+       PROGRESSION (SOUS-ONGLETS + SVG CHART + VOLUME HEBDO PAR MUSCLE)
        ========================================================================= */
     .subtab-switch {
       display: grid;
@@ -987,6 +987,13 @@
       border: 1px solid transparent;
     }
 
+    .vol-legend-note {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
     .week-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -1061,6 +1068,23 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .week-group-target {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: none;
+      opacity: 0.8;
+    }
+
+    .week-group-breakdown {
+      font-size: 10.5px;
+      color: rgba(244, 244, 245, 0.72);
+      margin-top: 1px;
     }
 
     /* 5 niveaux de couleur Volume / semaine */
@@ -1500,7 +1524,7 @@
       'use strict';
 
       // =======================================================================
-      // 1. PROGRAMME EXACT, CLÉ LOCALSTORAGE & URL FIREBASE
+      // 1. PROGRAMME EXACT, CLÉ LOCALSTORAGE, URL FIREBASE & BARÈMES PAR MUSCLE
       // =======================================================================
       const STORAGE_KEY = 'upper_ab_tracker_v2';
       const FIREBASE_DB_URL = 'https://applimuscle-default-rtdb.europe-west1.firebasedatabase.app/tracker_v2.json';
@@ -1629,6 +1653,26 @@
         }
       };
 
+      // Séries fractionnelles (volume indirect par exercice)
+      const INDIRECT_FACTORS = {
+        bench: { Triceps: 0.5 },
+        incline: { Triceps: 0.5 },
+        panatta_lat: { Biceps: 0.25 },
+        low_row: { Biceps: 0.25 }
+      };
+
+      // Seuils hebdomadaires adaptés par groupe musculaire (séries effectives)
+      const GROUP_THRESHOLDS = {
+        'Pecs':    { pasAssez: 4, bien: 6, parfaitMin: 8,  parfaitMax: 14 },
+        'Dos':     { pasAssez: 4, bien: 7, parfaitMin: 10, parfaitMax: 16 },
+        'Épaules': { pasAssez: 4, bien: 6, parfaitMin: 9,  parfaitMax: 16 },
+        'Triceps': { pasAssez: 4, bien: 6, parfaitMin: 8,  parfaitMax: 14 },
+        'Biceps':  { pasAssez: 4, bien: 6, parfaitMin: 8,  parfaitMax: 14 },
+        'Abdos':   { pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 12 },
+        'Jambes':  { pasAssez: 4, bien: 6, parfaitMin: 8,  parfaitMax: 16 }
+      };
+      const DEFAULT_THRESHOLD = { pasAssez: 4, bien: 6, parfaitMin: 8, parfaitMax: 14 };
+
       const SESSION_A_IDS = ['bench', 'incline', 'triceps', 'lat_raises', 'abdos_poulie', 'leg_ext'];
       const SESSION_B_IDS = ['panatta_lat', 'low_row', 'pullover', 'biceps', 'lat_raises', 'leg_curl'];
       const ALL_EXERCISE_IDS = [
@@ -1671,12 +1715,19 @@
         return `Semaine du ${sStr} au ${eStr}`;
       }
 
-      function getVolumeLevel(setsCount) {
-        if (setsCount >= 15) return { cls: 'vol-trop-gros', label: 'Trop gros' };
-        if (setsCount >= 8)  return { cls: 'vol-parfait',   label: 'Parfait' };
-        if (setsCount >= 6)  return { cls: 'vol-bien',      label: 'Bien' };
-        if (setsCount >= 4)  return { cls: 'vol-pas-assez', label: 'Pas assez' };
-        return { cls: 'vol-insuffisant', label: 'Insuffisant' };
+      function formatSetsNum(n) {
+        const rounded = Math.round(n * 100) / 100;
+        return String(rounded).replace('.', ',');
+      }
+
+      function getVolumeLevel(setsCount, group) {
+        const t = GROUP_THRESHOLDS[group] || DEFAULT_THRESHOLD;
+        const target = `${t.parfaitMin}–${t.parfaitMax}`;
+        if (setsCount > t.parfaitMax) return { cls: 'vol-trop-gros',   label: 'Trop gros',   target };
+        if (setsCount >= t.parfaitMin) return { cls: 'vol-parfait',    label: 'Parfait',     target };
+        if (setsCount >= t.bien)       return { cls: 'vol-bien',       label: 'Bien',        target };
+        if (setsCount >= t.pasAssez)   return { cls: 'vol-pas-assez',  label: 'Pas assez',   target };
+        return { cls: 'vol-insuffisant', label: 'Insuffisant', target };
       }
 
       function escapeHTML(str) {
@@ -2651,7 +2702,7 @@
       });
 
       // =======================================================================
-      // 8. ONGLET PROGRESSION (COURBES + VOLUME HEBDO COLORÉ)
+      // 8. ONGLET PROGRESSION (COURBES + VOLUME HEBDO PAR MUSCLE + FRACTIONNEL)
       // =======================================================================
       function populateProgressSelect() {
         const sel = document.getElementById('progress-ex-select');
@@ -2703,8 +2754,19 @@
             ).length;
 
             if (validSets > 0) {
-              wk.groups[group] = (wk.groups[group] || 0) + validSets;
+              if (!wk.groups[group]) wk.groups[group] = { direct: 0, indirect: 0 };
+              wk.groups[group].direct += validSets;
               wk.totalSets += validSets;
+
+              // Ajout du volume indirect (séries fractionnelles)
+              const secMap = INDIRECT_FACTORS[exId];
+              if (secMap) {
+                Object.keys(secMap).forEach((secGroup) => {
+                  const factor = secMap[secGroup];
+                  if (!wk.groups[secGroup]) wk.groups[secGroup] = { direct: 0, indirect: 0 };
+                  wk.groups[secGroup].indirect += validSets * factor;
+                });
+              }
             }
           });
         });
@@ -2718,35 +2780,50 @@
 
         container.innerHTML = '';
 
-        // Légende des 5 couleurs
+        // Légende des 5 couleurs + explication volume indirect
         const legendCard = document.createElement('div');
         legendCard.className = 'card';
         legendCard.innerHTML = `
-          <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Barème hebdomadaire par groupe</div>
-          <div class="vol-legend-bar tabular">
-            <span class="vol-legend-chip vol-insuffisant">1–3 · Insuffisant</span>
-            <span class="vol-legend-chip vol-pas-assez">4–5 · Pas assez</span>
-            <span class="vol-legend-chip vol-bien">6–7 · Bien</span>
-            <span class="vol-legend-chip vol-parfait">8–14 · Parfait</span>
-            <span class="vol-legend-chip vol-trop-gros">15+ · Trop gros</span>
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Barème adapté par groupe musculaire</div>
+          <div class="vol-legend-bar">
+            <span class="vol-legend-chip vol-insuffisant">Insuffisant</span>
+            <span class="vol-legend-chip vol-pas-assez">Pas assez</span>
+            <span class="vol-legend-chip vol-bien">Bien</span>
+            <span class="vol-legend-chip vol-parfait">Parfait</span>
+            <span class="vol-legend-chip vol-trop-gros">Trop gros</span>
+          </div>
+          <div class="vol-legend-note">
+            Volume indirect inclus : <strong>+0,5</strong> Triceps par série de Pecs · <strong>+0,25</strong> Biceps par série de tirage Dos (Super Lat &amp; Low Row).
           </div>
         `;
         container.appendChild(legendCard);
 
         sortedWeeks.forEach((wk) => {
           const extraGroups = Object.keys(wk.groups).filter((g) => !GROUP_ORDER.includes(g));
-          const orderedGroups = [...GROUP_ORDER, ...extraGroups].filter((g) => (wk.groups[g] || 0) > 0);
+          const orderedGroups = [...GROUP_ORDER, ...extraGroups].filter((g) => {
+            const entry = wk.groups[g];
+            return entry && (entry.direct + entry.indirect) > 0;
+          });
 
           const pillsHTML = orderedGroups.map((grp) => {
-            const count = wk.groups[grp];
-            const lvl = getVolumeLevel(count);
+            const entry = wk.groups[grp];
+            const totalEff = Math.round((entry.direct + entry.indirect) * 100) / 100;
+            const lvl = getVolumeLevel(totalEff, grp);
+            const breakdownHTML = entry.indirect > 0
+              ? `<div class="week-group-breakdown tabular">${formatSetsNum(entry.direct)} dir. + ${formatSetsNum(entry.indirect)} ind.</div>`
+              : '';
+
             return `
               <div class="week-group-pill ${lvl.cls}">
                 <div class="week-group-top">
                   <span class="week-group-name">${grp}</span>
-                  <span class="week-group-count tabular">${count}</span>
+                  <span class="week-group-count tabular">${formatSetsNum(totalEff)}</span>
                 </div>
-                <div class="week-group-status">${lvl.label}</div>
+                <div class="week-group-status">
+                  <span>${lvl.label}</span>
+                  <span class="week-group-target tabular">cible ${lvl.target}</span>
+                </div>
+                ${breakdownHTML}
               </div>
             `;
           }).join('');
@@ -2759,7 +2836,7 @@
                 <div class="week-title tabular">${formatWeekRange(wk.monday)}</div>
                 <div class="week-meta tabular">${wk.sessionsCount} séance${wk.sessionsCount > 1 ? 's' : ''}</div>
               </div>
-              <span class="badge badge-neutral tabular" style="padding:5px 10px; font-size:12px;">${wk.totalSets} séries</span>
+              <span class="badge badge-neutral tabular" style="padding:5px 10px; font-size:12px;">${wk.totalSets} séries réelles</span>
             </div>
             <div class="week-groups-grid">
               ${pillsHTML || '<div style="font-size:12px; color:var(--text-dim);">Aucune série validée</div>'}
