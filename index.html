@@ -851,8 +851,36 @@
     }
 
     /* =========================================================================
-       PROGRESSION (SVG CHART + STATS)
+       PROGRESSION (SOUS-ONGLETS + SVG CHART + VOLUME HEBDO)
        ========================================================================= */
+    .subtab-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .subtab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .subtab-btn.active {
+      background: var(--bg-card-2);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
     .metric-switch {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -939,6 +967,64 @@
       height: 10px;
       border-radius: 50%;
       margin-right: 5px;
+    }
+
+    .week-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+
+    .week-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .week-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .week-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .week-groups-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 520px) {
+      .week-groups-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .week-group-pill {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .week-group-count {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
     }
 
     /* =========================================================================
@@ -1166,9 +1252,17 @@
       <div class="card stack">
         <div>
           <h2 style="margin:0; font-size:16px;">Progression</h2>
-          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Courbes séparées Séance A (émeraude) et Séance B (bleu)</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Suivi par exercice et volume hebdomadaire par groupe</div>
         </div>
 
+        <div class="subtab-switch">
+          <button data-subtab="charts" type="button" class="subtab-btn active">Courbes (Exercices)</button>
+          <button data-subtab="weekly" type="button" class="subtab-btn">Volume / semaine</button>
+        </div>
+      </div>
+
+      <!-- Sous-onglet 1 : Courbes par exercice -->
+      <div id="progress-sub-charts" class="card stack">
         <select id="progress-ex-select" class="select-input"></select>
 
         <div class="metric-switch">
@@ -1203,6 +1297,9 @@
           </div>
         </div>
       </div>
+
+      <!-- Sous-onglet 2 : Volume par groupe par semaine -->
+      <div id="progress-sub-weekly" class="stack hidden"></div>
     </section>
 
     <!-- ==================== ONGLET 4 : RÉGLAGES ==================== -->
@@ -1474,6 +1571,7 @@
         'bench', 'incline', 'triceps', 'lat_raises', 'abdos_poulie', 'leg_ext',
         'panatta_lat', 'low_row', 'pullover', 'biceps', 'leg_curl'
       ];
+      const GROUP_ORDER = ['Pecs', 'Dos', 'Épaules', 'Triceps', 'Biceps', 'Abdos', 'Jambes'];
 
       // =======================================================================
       // 2. UTILITAIRES
@@ -1488,6 +1586,25 @@
         if (!iso) return '';
         const p = iso.split('-');
         return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+      }
+
+      function getMondayISO(isoDate) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return null;
+        const [y, m, d] = isoDate.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const day = dt.getDay();
+        const diff = day === 0 ? -6 : 1 - day;
+        dt.setDate(dt.getDate() + diff);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+
+      function formatWeekRange(mondayISO) {
+        const [y, m, d] = mondayISO.split('-').map(Number);
+        const start = new Date(y, m - 1, d);
+        const end = new Date(y, m - 1, d + 6);
+        const sStr = `${String(start.getDate()).padStart(2, '0')}/${String(start.getMonth() + 1).padStart(2, '0')}`;
+        const eStr = `${String(end.getDate()).padStart(2, '0')}/${String(end.getMonth() + 1).padStart(2, '0')}/${end.getFullYear()}`;
+        return `Semaine du ${sStr} au ${eStr}`;
       }
 
       function escapeHTML(str) {
@@ -1663,6 +1780,7 @@
 
       let state = loadAllState();
       let historyFilter = 'ALL';
+      let progressSubTab = 'charts'; // 'charts' | 'weekly'
       let progressMetric = 'weight';
       let confirmCallback = null;
       let cloudPushTimer = null;
@@ -2461,7 +2579,7 @@
       });
 
       // =======================================================================
-      // 8. ONGLET PROGRESSION (GRAPHIQUE SVG PUR + STATS)
+      // 8. ONGLET PROGRESSION (COURBES + VOLUME HEBDO PAR GROUPE)
       // =======================================================================
       function populateProgressSelect() {
         const sel = document.getElementById('progress-ex-select');
@@ -2476,7 +2594,103 @@
         sel.value = ALL_EXERCISE_IDS.includes(prev) ? prev : 'bench';
       }
 
+      function renderWeeklyVolumeSubTab() {
+        const container = document.getElementById('progress-sub-weekly');
+        if (state.sessions.length === 0) {
+          container.innerHTML = `<div class="card" style="text-align:center; color:var(--text-dim); padding:32px;">Aucune séance enregistrée pour calculer le volume hebdomadaire.</div>`;
+          return;
+        }
+
+        const weeksMap = new Map();
+
+        state.sessions.forEach((sess) => {
+          const monday = getMondayISO(sess.date);
+          if (!monday) return;
+
+          if (!weeksMap.has(monday)) {
+            weeksMap.set(monday, {
+              monday,
+              sessionsCount: 0,
+              totalSets: 0,
+              groups: {}
+            });
+          }
+
+          const wk = weeksMap.get(monday);
+          wk.sessionsCount += 1;
+
+          Object.keys(sess.exercises || {}).forEach((exId) => {
+            const sets = sess.exercises[exId];
+            if (!Array.isArray(sets)) return;
+
+            const cfg = state.settings.exercises[exId] || DEFAULT_EXERCISES[exId];
+            const group = (cfg && cfg.group) ? cfg.group : 'Autre';
+
+            const validSets = sets.filter((st) =>
+              st && (st.weight !== '' || st.reps !== '' || st.repsL !== '' || st.repsR !== '' || st.done)
+            ).length;
+
+            if (validSets > 0) {
+              wk.groups[group] = (wk.groups[group] || 0) + validSets;
+              wk.totalSets += validSets;
+            }
+          });
+        });
+
+        const sortedWeeks = Array.from(weeksMap.values()).sort((a, b) => b.monday.localeCompare(a.monday));
+
+        if (sortedWeeks.length === 0) {
+          container.innerHTML = `<div class="card" style="text-align:center; color:var(--text-dim); padding:32px;">Aucune donnée hebdomadaire disponible.</div>`;
+          return;
+        }
+
+        container.innerHTML = '';
+
+        sortedWeeks.forEach((wk) => {
+          const extraGroups = Object.keys(wk.groups).filter((g) => !GROUP_ORDER.includes(g));
+          const orderedGroups = [...GROUP_ORDER, ...extraGroups].filter((g) => (wk.groups[g] || 0) > 0);
+
+          const pillsHTML = orderedGroups.map((grp) => {
+            const count = wk.groups[grp];
+            const badgeClass = getGroupBadgeClass(grp);
+            return `
+              <div class="week-group-pill">
+                <span class="badge ${badgeClass}">${grp}</span>
+                <span class="week-group-count tabular">${count} <span style="font-size:11px; font-weight:600; color:var(--text-dim);">sér.</span></span>
+              </div>
+            `;
+          }).join('');
+
+          const card = document.createElement('div');
+          card.className = 'week-card';
+          card.innerHTML = `
+            <div class="week-card-head">
+              <div>
+                <div class="week-title tabular">${formatWeekRange(wk.monday)}</div>
+                <div class="week-meta tabular">${wk.sessionsCount} séance${wk.sessionsCount > 1 ? 's' : ''}</div>
+              </div>
+              <span class="badge badge-emerald tabular" style="padding:5px 10px; font-size:12px;">${wk.totalSets} séries</span>
+            </div>
+            <div class="week-groups-grid">
+              ${pillsHTML || '<div style="font-size:12px; color:var(--text-dim);">Aucune série validée</div>'}
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      }
+
       function renderProgressTab() {
+        document.querySelectorAll('.subtab-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.subtab === progressSubTab);
+        });
+        document.getElementById('progress-sub-charts').classList.toggle('hidden', progressSubTab !== 'charts');
+        document.getElementById('progress-sub-weekly').classList.toggle('hidden', progressSubTab !== 'weekly');
+
+        if (progressSubTab === 'weekly') {
+          renderWeeklyVolumeSubTab();
+          return;
+        }
+
         populateProgressSelect();
         const exId = document.getElementById('progress-ex-select').value || 'bench';
         const cfg = state.settings.exercises[exId];
@@ -2590,6 +2804,13 @@
           });
         });
       }
+
+      document.querySelectorAll('.subtab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          progressSubTab = btn.dataset.subtab;
+          renderProgressTab();
+        });
+      });
 
       document.getElementById('progress-ex-select').addEventListener('change', renderProgressTab);
       document.querySelectorAll('.metric-btn').forEach((btn) => {
@@ -2739,7 +2960,6 @@
         }
       }
 
-      // Resynchroniser quand on revient sur l'onglet ou que le réseau revient
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') syncFromCloud();
       });
