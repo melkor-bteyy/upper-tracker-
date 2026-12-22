@@ -1158,9 +1158,9 @@
     }
 
     .vol-zero {
-      background: rgba(30, 41, 59, 0.7);
-      border-color: #334155;
-      color: #94a3b8;
+      background: rgba(51, 65, 85, 0.75);
+      border-color: #475569;
+      color: #cbd5e1;
     }
     .vol-insuffisant {
       background: rgba(239, 68, 68, 0.16);
@@ -1189,7 +1189,7 @@
       box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
     }
 
-    /* Heatmap Corporelle SVG */
+    /* Heatmap Corporelle SVG (style silhouette anatomique) */
     .body-views-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1197,10 +1197,10 @@
     }
 
     .body-view-box {
-      background: var(--bg-input);
+      background: #0d121c;
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 10px 6px 8px;
+      padding: 10px 4px 8px;
       text-align: center;
     }
 
@@ -1215,7 +1215,7 @@
 
     .body-svg {
       width: 100%;
-      max-width: 210px;
+      max-width: 240px;
       height: auto;
       display: block;
       margin: 0 auto;
@@ -1223,16 +1223,17 @@
 
     .muscle-zone {
       cursor: pointer;
-      transition: opacity 0.15s, stroke-width 0.15s;
+      transition: filter 0.15s, stroke-width 0.15s;
     }
 
     .muscle-zone:hover {
-      opacity: 0.88;
+      filter: brightness(1.15);
     }
 
     .muscle-zone.selected {
       stroke: #ffffff !important;
       stroke-width: 2.2 !important;
+      filter: brightness(1.18);
     }
 
     .body-detail-box {
@@ -1877,30 +1878,28 @@
         }
       };
 
-      // Métadonnées des 19 zones anatomiques (incluant les 3 chefs du triceps)
       const ANATOMY_MUSCLES = {
-        pecs:       { name: 'Pectoraux',              group: 'Pecs',    pasAssez: 4, bien: 6, parfaitMin: 8,  parfaitMax: 14 },
-        delt_ant:   { name: 'Deltoïdes antérieurs',   group: 'Épaules', pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 12 },
-        delt_lat:   { name: 'Deltoïdes latéraux',     group: 'Épaules', pasAssez: 4, bien: 6, parfaitMin: 9,  parfaitMax: 16 },
-        delt_post:  { name: 'Deltoïdes postérieurs',  group: 'Épaules', pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 14 },
-        traps:      { name: 'Trapèzes / Rhomboïdes',  group: 'Dos',     pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 14 },
-        lats:       { name: 'Grand dorsal',           group: 'Dos',     pasAssez: 4, bien: 6, parfaitMin: 8,  parfaitMax: 15 },
-        tri_long:   { name: 'Triceps — Chef long',    group: 'Triceps', pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 12 },
-        tri_lat:    { name: 'Triceps — Chef latéral', group: 'Triceps', pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 12 },
-        tri_med:    { name: 'Triceps — Chef médial',  group: 'Triceps', pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 12 },
-        biceps:     { name: 'Biceps brachial',        group: 'Biceps',  pasAssez: 4, bien: 6, parfaitMin: 8,  parfaitMax: 14 },
-        forearms:   { name: 'Avant-bras',             group: 'Biceps',  pasAssez: 2, bien: 4, parfaitMin: 5,  parfaitMax: 12 },
-        abs:        { name: 'Abdominaux (Grand droit)', group: 'Abdos', pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 12 },
-        obliques:   { name: 'Obliques',               group: 'Abdos',   pasAssez: 2, bien: 4, parfaitMin: 5,  parfaitMax: 10 },
-        lower_back: { name: 'Lombaires',              group: 'Dos',     pasAssez: 2, bien: 4, parfaitMin: 5,  parfaitMax: 10 },
-        glutes:     { name: 'Fessiers',               group: 'Jambes',  pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 14 },
-        quads:      { name: 'Quadriceps',             group: 'Jambes',  pasAssez: 4, bien: 6, parfaitMin: 8,  parfaitMax: 14 },
-        adductors:  { name: 'Adducteurs',             group: 'Jambes',  pasAssez: 2, bien: 4, parfaitMin: 5,  parfaitMax: 10 },
-        hamstrings: { name: 'Ischio-jambiers',        group: 'Jambes',  pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 12 },
-        calves:     { name: 'Mollets',                group: 'Jambes',  pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 14 }
+        pecs:       { name: 'Pectoraux',                group: 'Pecs',    pasAssez: 4, bien: 6, parfaitMin: 8,  parfaitMax: 14 },
+        delt_ant:   { name: 'Deltoïdes antérieurs',     group: 'Épaules', pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 12 },
+        delt_lat:   { name: 'Deltoïdes latéraux',       group: 'Épaules', pasAssez: 4, bien: 6, parfaitMin: 9,  parfaitMax: 16 },
+        delt_post:  { name: 'Deltoïdes postérieurs',    group: 'Épaules', pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 14 },
+        traps:      { name: 'Trapèzes / Rhomboïdes',    group: 'Dos',     pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 14 },
+        lats:       { name: 'Grand dorsal',             group: 'Dos',     pasAssez: 4, bien: 6, parfaitMin: 8,  parfaitMax: 15 },
+        tri_long:   { name: 'Triceps — Chef long',      group: 'Triceps', pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 12 },
+        tri_lat:    { name: 'Triceps — Chef latéral',   group: 'Triceps', pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 12 },
+        tri_med:    { name: 'Triceps — Chef médial',    group: 'Triceps', pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 12 },
+        biceps:     { name: 'Biceps brachial',          group: 'Biceps',  pasAssez: 4, bien: 6, parfaitMin: 8,  parfaitMax: 14 },
+        forearms:   { name: 'Avant-bras',               group: 'Biceps',  pasAssez: 2, bien: 4, parfaitMin: 5,  parfaitMax: 12 },
+        abs:        { name: 'Abdominaux (Grand droit)', group: 'Abdos',   pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 12 },
+        obliques:   { name: 'Obliques',                 group: 'Abdos',   pasAssez: 2, bien: 4, parfaitMin: 5,  parfaitMax: 10 },
+        lower_back: { name: 'Lombaires',                group: 'Dos',     pasAssez: 2, bien: 4, parfaitMin: 5,  parfaitMax: 10 },
+        glutes:     { name: 'Fessiers',                 group: 'Jambes',  pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 14 },
+        quads:      { name: 'Quadriceps',               group: 'Jambes',  pasAssez: 4, bien: 6, parfaitMin: 8,  parfaitMax: 14 },
+        adductors:  { name: 'Adducteurs',               group: 'Jambes',  pasAssez: 2, bien: 4, parfaitMin: 5,  parfaitMax: 10 },
+        hamstrings: { name: 'Ischio-jambiers',          group: 'Jambes',  pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 12 },
+        calves:     { name: 'Mollets',                  group: 'Jambes',  pasAssez: 3, bien: 5, parfaitMin: 6,  parfaitMax: 14 }
       };
 
-      // Profil anatomique détaillé de chaque exercice de base
       const DEFAULT_ANATOMY_MAP = {
         bench:        { pecs: 1, delt_ant: 0.5, tri_lat: 0.5, tri_med: 0.5, tri_long: 0.25 },
         incline:      { pecs: 1, delt_ant: 0.75, tri_lat: 0.5, tri_med: 0.5, tri_long: 0.25 },
@@ -1915,7 +1914,6 @@
         leg_curl:     { hamstrings: 1, calves: 0.25 }
       };
 
-      // Volume indirect par groupe (pour l'onglet Volume / semaine)
       const INDIRECT_FACTORS = {
         bench: { Triceps: 0.5 },
         incline: { Triceps: 0.5 },
@@ -1984,29 +1982,28 @@
       function getVolumeLevel(setsCount, group) {
         const t = GROUP_THRESHOLDS[group] || DEFAULT_THRESHOLD;
         const target = `${t.parfaitMin}–${t.parfaitMax}`;
-        if (setsCount <= 0)            return { cls: 'vol-zero',        label: 'Non travaillé', target, fill: '#1e293b', stroke: '#334155' };
-        if (setsCount > t.parfaitMax)  return { cls: 'vol-trop-gros',   label: 'Trop gros',     target, fill: '#020305', stroke: '#e4e4e7' };
-        if (setsCount >= t.parfaitMin) return { cls: 'vol-parfait',     label: 'Parfait',       target, fill: '#10B981', stroke: '#065f46' };
-        if (setsCount >= t.bien)       return { cls: 'vol-bien',        label: 'Bien',          target, fill: '#EAB308', stroke: '#854d0e' };
-        if (setsCount >= t.pasAssez)   return { cls: 'vol-pas-assez',   label: 'Pas assez',     target, fill: '#F97316', stroke: '#9a3412' };
-        return { cls: 'vol-insuffisant', label: 'Insuffisant', target, fill: '#EF4444', stroke: '#991b1b' };
+        if (setsCount <= 0)            return { cls: 'vol-zero',        label: 'Non travaillé', target, fill: '#475569', stroke: '#cbd5e1' };
+        if (setsCount > t.parfaitMax)  return { cls: 'vol-trop-gros',   label: 'Trop gros',     target, fill: '#05070a', stroke: '#e4e4e7' };
+        if (setsCount >= t.parfaitMin) return { cls: 'vol-parfait',     label: 'Parfait',       target, fill: '#10B981', stroke: '#d1fae5' };
+        if (setsCount >= t.bien)       return { cls: 'vol-bien',        label: 'Bien',          target, fill: '#EAB308', stroke: '#fef9c3' };
+        if (setsCount >= t.pasAssez)   return { cls: 'vol-pas-assez',   label: 'Pas assez',     target, fill: '#F97316', stroke: '#ffedd5' };
+        return { cls: 'vol-insuffisant', label: 'Insuffisant', target, fill: '#EF4444', stroke: '#fee2e2' };
       }
 
       function getAnatomyLevel(setsCount, muscleKey) {
         const m = ANATOMY_MUSCLES[muscleKey] || DEFAULT_THRESHOLD;
         const target = `${m.parfaitMin}–${m.parfaitMax}`;
-        if (setsCount <= 0)            return { cls: 'vol-zero',        label: 'Non travaillé', target, fill: '#1e293b', stroke: '#334155' };
-        if (setsCount > m.parfaitMax)  return { cls: 'vol-trop-gros',   label: 'Trop gros',     target, fill: '#020305', stroke: '#e4e4e7' };
-        if (setsCount >= m.parfaitMin) return { cls: 'vol-parfait',     label: 'Parfait',       target, fill: '#10B981', stroke: '#065f46' };
-        if (setsCount >= m.bien)       return { cls: 'vol-bien',        label: 'Bien',          target, fill: '#EAB308', stroke: '#854d0e' };
-        if (setsCount >= m.pasAssez)   return { cls: 'vol-pas-assez',   label: 'Pas assez',     target, fill: '#F97316', stroke: '#9a3412' };
-        return { cls: 'vol-insuffisant', label: 'Insuffisant', target, fill: '#EF4444', stroke: '#991b1b' };
+        if (setsCount <= 0)            return { cls: 'vol-zero',        label: 'Non travaillé', target, fill: '#3f4959', stroke: '#94a3b8' };
+        if (setsCount > m.parfaitMax)  return { cls: 'vol-trop-gros',   label: 'Trop gros',     target, fill: '#05070a', stroke: '#f4f4f5' };
+        if (setsCount >= m.parfaitMin) return { cls: 'vol-parfait',     label: 'Parfait',       target, fill: '#10B981', stroke: '#a7f3d0' };
+        if (setsCount >= m.bien)       return { cls: 'vol-bien',        label: 'Bien',          target, fill: '#EAB308', stroke: '#fef08a' };
+        if (setsCount >= m.pasAssez)   return { cls: 'vol-pas-assez',   label: 'Pas assez',     target, fill: '#F97316', stroke: '#fed7aa' };
+        return { cls: 'vol-insuffisant', label: 'Insuffisant', target, fill: '#EF4444', stroke: '#fecaca' };
       }
 
       function getAnatomyProfileForExercise(exId, cfg) {
         if (DEFAULT_ANATOMY_MAP[exId]) return DEFAULT_ANATOMY_MAP[exId];
         if (cfg && cfg.anatomy && typeof cfg.anatomy === 'object') return cfg.anatomy;
-        // Fallback pour exercices perso plus anciens
         const grp = (cfg && cfg.group) || '';
         if (grp === 'Pecs') return { pecs: 1, delt_ant: 0.5, tri_lat: 0.5, tri_med: 0.5 };
         if (grp === 'Dos') return { lats: 1, traps: 0.5, biceps: 0.25 };
@@ -2249,10 +2246,10 @@
       let state = loadAllState();
       let sessionSubTab = 'workout';
       let historyFilter = 'ALL';
-      let progressSubTab = 'charts'; // 'charts' | 'weekly' | 'body'
+      let progressSubTab = 'charts';
       let progressMetric = 'weight';
       let selectedBodyWeek = null;
-      let selectedBodyMuscle = 'tri_long';
+      let selectedBodyMuscle = 'pecs';
       let confirmCallback = null;
       let cloudPushTimer = null;
 
@@ -3560,7 +3557,7 @@
         });
       }
 
-      // ---- Sous-onglet 3C : Corps anatomique (Heatmap 19 muscles dont 3 chefs triceps) ----
+      // ---- Sous-onglet 3C : Corps anatomique (modélisé sur ton schéma Dos / Face) ----
       function computeAnatomyForWeek(mondayISO) {
         const totals = {};
         Object.keys(ANATOMY_MUSCLES).forEach((k) => {
@@ -3612,121 +3609,146 @@
           const t = totals[key] || { direct: 0, indirect: 0 };
           const lvl = getAnatomyLevel(t.direct + t.indirect, key);
           const selCls = selectedBodyMuscle === key ? ' selected' : '';
-          return `class="muscle-zone${selCls}" data-muscle="${key}" fill="${lvl.fill}" stroke="${lvl.stroke}" stroke-width="1.2"`;
+          return `class="muscle-zone${selCls}" data-muscle="${key}" fill="${lvl.fill}" stroke="${lvl.stroke}" stroke-width="0.9" stroke-linejoin="round"`;
         };
 
-        const frontSVG = `
-          <svg viewBox="0 0 200 380" class="body-svg" role="img" aria-label="Vue antérieure">
-            <!-- Silhouette tête / cou / mains / pieds -->
-            <ellipse cx="100" cy="28" rx="15" ry="18" fill="#162032" stroke="#2a3954" stroke-width="1.2"/>
-            <rect x="92" y="45" width="16" height="14" rx="4" fill="#162032" stroke="#2a3954" stroke-width="1"/>
-            <ellipse cx="32" cy="186" rx="7" ry="12" fill="#162032" stroke="#2a3954" stroke-width="1"/>
-            <ellipse cx="168" cy="186" rx="7" ry="12" fill="#162032" stroke="#2a3954" stroke-width="1"/>
-            <ellipse cx="78" cy="364" rx="10" ry="7" fill="#162032" stroke="#2a3954" stroke-width="1"/>
-            <ellipse cx="122" cy="364" rx="10" ry="7" fill="#162032" stroke="#2a3954" stroke-width="1"/>
+        // Vue DOS (à gauche, fidèle à ton image : base argentée + aponévrose vertébrale + 3 chefs triceps)
+        const backSVG = `
+          <svg viewBox="0 0 220 440" class="body-svg" role="img" aria-label="Vue postérieure">
+            <defs>
+              <linearGradient id="skinGradB" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#94a3b8"/>
+                <stop offset="50%" stop-color="#cbd5e1"/>
+                <stop offset="100%" stop-color="#94a3b8"/>
+              </linearGradient>
+            </defs>
 
-            <!-- Trapèzes (haut) -->
-            <path d="M92,56 L68,66 L74,72 L92,68 Z" ${mAttr('traps')}/>
-            <path d="M108,56 L132,66 L126,72 L108,68 Z" ${mAttr('traps')}/>
+            <!-- Base silhouette anatomique (tête, cou, bras bas, mains, colonne, chevilles, pieds) -->
+            <path d="M110,16 C97,16 90,26 91,41 C92,51 96,57 99,60 L98,74 L122,74 L121,60 C124,57 128,51 129,41 C130,26 123,16 110,16 Z" fill="url(#skinGradB)"/>
+            <!-- Avant-bras + mains neutres -->
+            <path d="M51,164 L66,168 L53,218 L47,232 C45,237 40,236 40,231 L42,222 L38,236 C36,240 31,238 32,233 L36,214 L32,223 C29,226 25,223 27,219 L38,196 Z" fill="url(#skinGradB)"/>
+            <path d="M169,164 L154,168 L167,218 L173,232 C175,237 180,236 180,231 L178,222 L182,236 C184,240 189,238 188,233 L184,214 L188,223 C191,226 195,223 193,219 L182,196 Z" fill="url(#skinGradB)"/>
+            <!-- Bas de jambes / talons / pieds -->
+            <path d="M84,358 L98,358 L97,408 L80,419 C75,422 77,426 84,426 L101,426 L103,408 L102,358 Z" fill="url(#skinGradB)"/>
+            <path d="M136,358 L122,358 L123,408 L140,419 C145,422 143,426 136,426 L119,426 L117,408 L118,358 Z" fill="url(#skinGradB)"/>
+            <!-- Bande tendineuse colonne vertébrale (comme sur la photo) -->
+            <path d="M105,68 L115,68 L114,212 L106,212 Z" fill="#cbd5e1"/>
 
-            <!-- Deltoïdes latéraux (bord externe) -->
-            <path d="M52,70 Q44,82 47,97 L57,94 Q56,82 62,72 Z" ${mAttr('delt_lat')}/>
-            <path d="M148,70 Q156,82 153,97 L143,94 Q144,82 138,72 Z" ${mAttr('delt_lat')}/>
+            <!-- Trapèzes & Rhomboïdes -->
+            <path d="M98,64 L106,70 L106,136 L88,118 L69,92 L78,78 Z" ${mAttr('traps')}/>
+            <path d="M122,64 L114,70 L114,136 L132,118 L151,92 L142,78 Z" ${mAttr('traps')}/>
 
-            <!-- Deltoïdes antérieurs -->
-            <path d="M62,72 Q56,82 57,94 L71,94 L73,72 Z" ${mAttr('delt_ant')}/>
-            <path d="M138,72 Q144,82 143,94 L129,94 L127,72 Z" ${mAttr('delt_ant')}/>
+            <!-- Deltoïdes latéraux (galbe externe) -->
+            <path d="M62,80 C50,86 45,98 48,114 L57,112 C56,100 59,90 67,83 Z" ${mAttr('delt_lat')}/>
+            <path d="M158,80 C170,86 175,98 172,114 L163,112 C164,100 161,90 153,83 Z" ${mAttr('delt_lat')}/>
 
-            <!-- Pectoraux -->
-            <path d="M73,72 L98,74 L98,108 Q80,110 71,96 Z" ${mAttr('pecs')}/>
-            <path d="M127,72 L102,74 L102,108 Q120,110 129,96 Z" ${mAttr('pecs')}/>
+            <!-- Deltoïdes postérieurs -->
+            <path d="M67,83 C59,90 56,100 57,112 L71,111 L74,90 Z" ${mAttr('delt_post')}/>
+            <path d="M153,83 C161,90 164,100 163,112 L149,111 L146,90 Z" ${mAttr('delt_post')}/>
 
-            <!-- Biceps -->
-            <path d="M48,98 L64,98 L61,136 L44,134 Z" ${mAttr('biceps')}/>
-            <path d="M152,98 L136,98 L139,136 L156,134 Z" ${mAttr('biceps')}/>
+            <!-- Grand dorsal (V-taper) -->
+            <path d="M71,112 L88,120 L105,138 L105,176 L82,174 C72,150 67,132 71,112 Z" ${mAttr('lats')}/>
+            <path d="M149,112 L132,120 L115,138 L115,176 L138,174 C148,150 153,132 149,112 Z" ${mAttr('lats')}/>
 
-            <!-- Avant-bras -->
-            <path d="M44,136 L60,138 L46,174 L32,172 Z" ${mAttr('forearms')}/>
-            <path d="M156,136 L140,138 L154,174 L168,172 Z" ${mAttr('forearms')}/>
+            <!-- TRICEPS : 3 CHEFS (Latéral externe, Long interne, Médial bas) -->
+            <!-- Bras gauche -->
+            <path d="M48,115 L58,114 L56,148 L47,146 Z" ${mAttr('tri_lat')}/>
+            <path d="M58,114 L69,113 L66,148 L56,148 Z" ${mAttr('tri_long')}/>
+            <path d="M47,146 L66,148 L64,167 L50,164 Z" ${mAttr('tri_med')}/>
+            <!-- Bras droit -->
+            <path d="M172,115 L162,114 L164,148 L173,146 Z" ${mAttr('tri_lat')}/>
+            <path d="M162,114 L151,113 L154,148 L164,148 Z" ${mAttr('tri_long')}/>
+            <path d="M173,146 L154,148 L156,167 L170,164 Z" ${mAttr('tri_med')}/>
 
-            <!-- Abdominaux (Grand droit) -->
-            <rect x="85" y="112" width="30" height="62" rx="8" ${mAttr('abs')}/>
+            <!-- Avant-bras (partie haute musculaire) -->
+            <path d="M50,164 L64,167 L58,196 L44,193 Z" ${mAttr('forearms')}/>
+            <path d="M170,164 L156,167 L162,196 L176,193 Z" ${mAttr('forearms')}/>
 
-            <!-- Obliques -->
-            <path d="M72,110 L83,112 L83,172 L73,168 Q69,138 72,110 Z" ${mAttr('obliques')}/>
-            <path d="M128,110 L117,112 L117,172 L127,168 Q131,138 128,110 Z" ${mAttr('obliques')}/>
+            <!-- Lombaires -->
+            <path d="M84,175 L106,177 L106,204 L83,200 Z" ${mAttr('lower_back')}/>
+            <path d="M136,175 L114,177 L114,204 L137,200 Z" ${mAttr('lower_back')}/>
 
-            <!-- Adducteurs -->
-            <path d="M87,184 L99,184 L97,244 L86,238 Z" ${mAttr('adductors')}/>
-            <path d="M113,184 L101,184 L103,244 L114,238 Z" ${mAttr('adductors')}/>
+            <!-- Fessiers (arrondis comme sur ton schéma) -->
+            <path d="M82,200 L108,205 L108,244 C90,248 74,238 74,220 C74,210 78,204 82,200 Z" ${mAttr('glutes')}/>
+            <path d="M138,200 L112,205 L112,244 C130,248 146,238 146,220 C146,210 142,204 138,200 Z" ${mAttr('glutes')}/>
 
-            <!-- Quadriceps -->
-            <path d="M71,180 L87,184 L86,256 L68,256 Q64,218 71,180 Z" ${mAttr('quads')}/>
-            <path d="M129,180 L113,184 L114,256 L132,256 Q136,218 129,180 Z" ${mAttr('quads')}/>
+            <!-- Ischio-jambiers -->
+            <path d="M75,236 C86,248 102,248 106,246 L104,306 L86,314 L77,298 C72,276 72,254 75,236 Z" ${mAttr('hamstrings')}/>
+            <path d="M145,236 C134,248 118,248 114,246 L116,306 L134,314 L143,298 C148,276 148,254 145,236 Z" ${mAttr('hamstrings')}/>
 
-            <!-- Genoux -->
-            <ellipse cx="78" cy="264" rx="9" ry="7" fill="#162032" stroke="#2a3954" stroke-width="1"/>
-            <ellipse cx="122" cy="264" rx="9" ry="7" fill="#162032" stroke="#2a3954" stroke-width="1"/>
-
-            <!-- Mollets (vue de face) -->
-            <path d="M69,274 L87,274 L84,352 L73,352 Q66,312 69,274 Z" ${mAttr('calves')}/>
-            <path d="M131,274 L113,274 L116,352 L127,352 Q134,312 131,274 Z" ${mAttr('calves')}/>
+            <!-- Mollets (avec encoche du tendon d'Achille) -->
+            <path d="M79,308 L88,318 L103,312 C106,332 104,352 98,364 L91,356 L84,364 C77,348 76,328 79,308 Z" ${mAttr('calves')}/>
+            <path d="M141,308 L132,318 L117,312 C114,332 116,352 122,364 L129,356 L136,364 C143,348 144,328 141,308 Z" ${mAttr('calves')}/>
           </svg>
         `;
 
-        const backSVG = `
-          <svg viewBox="0 0 200 380" class="body-svg" role="img" aria-label="Vue postérieure">
-            <!-- Silhouette tête / cou / mains / pieds -->
-            <ellipse cx="100" cy="28" rx="15" ry="18" fill="#162032" stroke="#2a3954" stroke-width="1.2"/>
-            <rect x="92" y="45" width="16" height="14" rx="4" fill="#162032" stroke="#2a3954" stroke-width="1"/>
-            <ellipse cx="32" cy="186" rx="7" ry="12" fill="#162032" stroke="#2a3954" stroke-width="1"/>
-            <ellipse cx="168" cy="186" rx="7" ry="12" fill="#162032" stroke="#2a3954" stroke-width="1"/>
-            <ellipse cx="78" cy="364" rx="10" ry="7" fill="#162032" stroke="#2a3954" stroke-width="1"/>
-            <ellipse cx="122" cy="364" rx="10" ry="7" fill="#162032" stroke="#2a3954" stroke-width="1"/>
+        // Vue FACE (à droite, fidèle à ton image : 6-pack dessiné, pecs galbés, quads en goutte d'eau)
+        const frontSVG = `
+          <svg viewBox="0 0 220 440" class="body-svg" role="img" aria-label="Vue antérieure">
+            <defs>
+              <linearGradient id="skinGradF" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#94a3b8"/>
+                <stop offset="50%" stop-color="#cbd5e1"/>
+                <stop offset="100%" stop-color="#94a3b8"/>
+              </linearGradient>
+            </defs>
 
-            <!-- Trapèzes / Rhomboïdes -->
-            <path d="M92,56 L108,56 L128,74 L114,114 L100,124 L86,114 L72,74 Z" ${mAttr('traps')}/>
+            <!-- Base silhouette anatomique -->
+            <path d="M110,16 C97,16 90,26 91,41 C92,51 96,57 99,60 L98,74 L122,74 L121,60 C124,57 128,51 129,41 C130,26 123,16 110,16 Z" fill="url(#skinGradF)"/>
+            <!-- Avant-bras + mains neutres -->
+            <path d="M51,164 L66,168 L53,218 L47,232 C45,237 40,236 40,231 L42,222 L38,236 C36,240 31,238 32,233 L36,214 L32,223 C29,226 25,223 27,219 L38,196 Z" fill="url(#skinGradF)"/>
+            <path d="M169,164 L154,168 L167,218 L173,232 C175,237 180,236 180,231 L178,222 L182,236 C184,240 189,238 188,233 L184,214 L188,223 C191,226 195,223 193,219 L182,196 Z" fill="url(#skinGradF)"/>
+            <!-- Tibias / genoux / pieds -->
+            <path d="M80,302 L102,302 L101,408 L103,426 L84,426 C77,426 75,422 80,419 L91,408 L84,358 Z" fill="url(#skinGradF)"/>
+            <path d="M140,302 L118,302 L119,408 L117,426 L136,426 C143,426 145,422 140,419 L129,408 L136,358 Z" fill="url(#skinGradF)"/>
 
-            <!-- Deltoïdes latéraux (bord externe) -->
-            <path d="M52,70 Q44,82 47,97 L56,94 Q55,82 61,72 Z" ${mAttr('delt_lat')}/>
-            <path d="M148,70 Q156,82 153,97 L144,94 Q145,82 139,72 Z" ${mAttr('delt_lat')}/>
+            <!-- Trapèzes (vue de face) -->
+            <path d="M98,66 L74,78 L80,84 L98,80 Z" ${mAttr('traps')}/>
+            <path d="M122,66 L146,78 L140,84 L122,80 Z" ${mAttr('traps')}/>
 
-            <!-- Deltoïdes postérieurs -->
-            <path d="M61,72 Q55,82 56,94 L71,94 L72,74 Z" ${mAttr('delt_post')}/>
-            <path d="M139,72 Q145,82 144,94 L129,94 L128,74 Z" ${mAttr('delt_post')}/>
+            <!-- Deltoïdes latéraux -->
+            <path d="M62,80 C50,86 45,98 48,114 L57,112 C56,100 59,90 67,83 Z" ${mAttr('delt_lat')}/>
+            <path d="M158,80 C170,86 175,98 172,114 L163,112 C164,100 161,90 153,83 Z" ${mAttr('delt_lat')}/>
 
-            <!-- Grand dorsal (Lats) -->
-            <path d="M71,95 L86,114 L98,124 L98,144 L76,144 Q67,120 71,95 Z" ${mAttr('lats')}/>
-            <path d="M129,95 L114,114 L102,124 L102,144 L124,144 Q133,120 129,95 Z" ${mAttr('lats')}/>
+            <!-- Deltoïdes antérieurs -->
+            <path d="M67,83 C59,90 56,100 57,112 L72,111 L75,84 Z" ${mAttr('delt_ant')}/>
+            <path d="M153,83 C161,90 164,100 163,112 L148,111 L145,84 Z" ${mAttr('delt_ant')}/>
 
-            <!-- TRICEPS : 3 CHEFS DISTINCTS (Latéral externe, Long interne, Médial bas) -->
-            <!-- Bras gauche (à gauche de l'image) -->
-            <path d="M47,98 L56,98 L54,124 L45,124 Z" ${mAttr('tri_lat')}/>
-            <path d="M56,98 L65,98 L63,124 L54,124 Z" ${mAttr('tri_long')}/>
-            <path d="M45,124 L63,124 L60,138 L44,136 Z" ${mAttr('tri_med')}/>
-            <!-- Bras droit (à droite de l'image) -->
-            <path d="M153,98 L144,98 L146,124 L155,124 Z" ${mAttr('tri_lat')}/>
-            <path d="M144,98 L135,98 L137,124 L146,124 Z" ${mAttr('tri_long')}/>
-            <path d="M155,124 L137,124 L140,138 L156,136 Z" ${mAttr('tri_med')}/>
+            <!-- Pectoraux -->
+            <path d="M75,84 L108,86 L108,124 C90,127 74,122 72,110 Z" ${mAttr('pecs')}/>
+            <path d="M145,84 L112,86 L112,124 C130,127 146,122 148,110 Z" ${mAttr('pecs')}/>
+
+            <!-- Biceps -->
+            <path d="M49,115 L69,113 L65,164 L49,161 C46,144 46,130 49,115 Z" ${mAttr('biceps')}/>
+            <path d="M171,115 L151,113 L155,164 L171,161 C174,144 174,130 171,115 Z" ${mAttr('biceps')}/>
 
             <!-- Avant-bras -->
-            <path d="M44,138 L60,140 L46,174 L32,172 Z" ${mAttr('forearms')}/>
-            <path d="M156,138 L140,140 L154,174 L168,172 Z" ${mAttr('forearms')}/>
+            <path d="M49,162 L65,165 L58,196 L44,193 Z" ${mAttr('forearms')}/>
+            <path d="M171,162 L155,165 L162,196 L176,193 Z" ${mAttr('forearms')}/>
 
-            <!-- Lombaires -->
-            <rect x="82" y="144" width="36" height="30" rx="6" ${mAttr('lower_back')}/>
+            <!-- Abdominaux (6-pack + bas abdos) -->
+            <rect x="94" y="128" width="14" height="16" rx="3" ${mAttr('abs')}/>
+            <rect x="112" y="128" width="14" height="16" rx="3" ${mAttr('abs')}/>
+            <rect x="94" y="147" width="14" height="16" rx="3" ${mAttr('abs')}/>
+            <rect x="112" y="147" width="14" height="16" rx="3" ${mAttr('abs')}/>
+            <path d="M94,166 L108,166 L108,202 L97,192 Z" ${mAttr('abs')}/>
+            <path d="M126,166 L112,166 L112,202 L123,192 Z" ${mAttr('abs')}/>
 
-            <!-- Fessiers -->
-            <path d="M72,174 L99,174 L99,212 Q80,214 70,198 Z" ${mAttr('glutes')}/>
-            <path d="M128,174 L101,174 L101,212 Q120,214 130,198 Z" ${mAttr('glutes')}/>
+            <!-- Obliques -->
+            <path d="M76,124 L92,128 L92,192 L80,186 C74,164 74,144 76,124 Z" ${mAttr('obliques')}/>
+            <path d="M144,124 L128,128 L128,192 L140,186 C146,164 146,144 144,124 Z" ${mAttr('obliques')}/>
 
-            <!-- Ischio-jambiers -->
-            <path d="M70,204 L97,212 L94,264 L71,264 Q66,236 70,204 Z" ${mAttr('hamstrings')}/>
-            <path d="M130,204 L103,212 L106,264 L129,264 Q134,236 130,204 Z" ${mAttr('hamstrings')}/>
+            <!-- Adducteurs -->
+            <path d="M97,204 L109,212 L106,276 L95,264 Z" ${mAttr('adductors')}/>
+            <path d="M123,204 L111,212 L114,276 L125,264 Z" ${mAttr('adductors')}/>
 
-            <!-- Mollets (Gastrocnémiens / Soléaire) -->
-            <path d="M70,270 L92,270 L86,352 L74,352 Q65,310 70,270 Z" ${mAttr('calves')}/>
-            <path d="M130,270 L108,270 L114,352 L126,352 Q135,310 130,270 Z" ${mAttr('calves')}/>
+            <!-- Quadriceps (en goutte d'eau comme sur ton image) -->
+            <path d="M78,196 L96,205 L103,296 L94,306 L87,294 L80,308 C71,274 70,234 78,196 Z" ${mAttr('quads')}/>
+            <path d="M142,196 L124,205 L117,296 L126,306 L133,294 L140,308 C149,274 150,234 142,196 Z" ${mAttr('quads')}/>
+
+            <!-- Mollets (galbe visible de face) -->
+            <path d="M78,318 C75,334 77,352 83,366 L87,354 L84,318 Z" ${mAttr('calves')}/>
+            <path d="M142,318 C145,334 143,352 137,366 L133,354 L136,318 Z" ${mAttr('calves')}/>
           </svg>
         `;
 
@@ -3757,12 +3779,12 @@
 
             <div class="body-views-grid">
               <div class="body-view-box">
-                <div class="body-view-title">Face</div>
-                ${frontSVG}
-              </div>
-              <div class="body-view-box">
                 <div class="body-view-title">Dos (3 chefs Triceps)</div>
                 ${backSVG}
+              </div>
+              <div class="body-view-box">
+                <div class="body-view-title">Face</div>
+                ${frontSVG}
               </div>
             </div>
 
@@ -3781,7 +3803,7 @@
             </div>
 
             <div style="font-size:11.5px; color:var(--text-muted); text-align:center;">
-              Touche n'importe quel muscle sur les schémas pour voir son détail. Sur le dos, le triceps est divisé en <strong>Chef latéral</strong> (extérieur), <strong>Chef long</strong> (intérieur) et <strong>Chef médial</strong> (bas).
+              Touche n'importe quel muscle sur le corps pour voir son détail.
             </div>
           </div>
         `;
